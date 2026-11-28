@@ -459,7 +459,7 @@ body {
     margin: 0;
     text-shadow: 0 0 3px rgba(226, 125, 31, 0.9);
     filter: drop-shadow(0 0 6px rgba(226, 125, 31, 0.6));
-    animation: mascot-pulse 3s ease-in-out infinite;
+    animation: mascot-pulse 3s ease-in-out infinite, mascot-blink-hide 4s linear infinite;
 }
 
 .mascot-blink {
@@ -479,6 +479,11 @@ body {
 @keyframes mascot-blink {
     0%, 95.999% { opacity: 0; }
     96%, 100% { opacity: 1; }
+}
+
+@keyframes mascot-blink-hide {
+    0%, 95.999% { opacity: 1; }
+    96%, 100% { opacity: 0; }
 }
 
 @keyframes mascot-pulse {
