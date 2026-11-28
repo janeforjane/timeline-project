@@ -420,9 +420,14 @@ body {
 }
 
 .log th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: var(--color-canvas);
     color: var(--color-frame);
     letter-spacing: 0.06em;
     text-transform: uppercase;
+    box-shadow: inset 0 -1px 0 rgba(238, 152, 53, 0.3);
 }
 
 .log td {
