@@ -15,7 +15,6 @@
 
     let root = null;
     let nextId = 1;
-    let locationSeq = 0;
     const nodeEls = new Map();
     const edgeEls = new Map();
 
@@ -68,7 +67,8 @@
 
     /* ---------- модель дерева ---------- */
     function makeNode(text, level, parent) {
-        return { id: nextId++, text, level, parent: parent || null, children: [], slot: 0 };
+        const line = parent ? parent.line + '.' + (parent.children.length + 1) : '1';
+        return { id: nextId++, text, level, parent: parent || null, children: [], slot: 0, line };
     }
 
     function pathToRoot(node) {
@@ -245,7 +245,7 @@
         result.branches.forEach((text) => {
             const child = makeNode(text, node.level + 1, node);
             node.children.push(child);
-            addLog(text);
+            addLog(text, child.line);
         });
         if (result.template) showNote();
 
@@ -303,11 +303,11 @@
 
         const result = await runLoading(() => fetchBranches(text));
         root = makeNode(text, 0, null);
-        addLog(text);
+        addLog(text, root.line);
         result.branches.forEach((childText) => {
             const child = makeNode(childText, 1, root);
             root.children.push(child);
-            addLog(childText);
+            addLog(childText, child.line);
         });
         if (result.template) showNote();
 
@@ -339,22 +339,28 @@
     }
 
     /* ---------- лог ---------- */
-    function addLog(text) {
+    function addLog(text, line) {
         const now = new Date();
         const tr = document.createElement('tr');
-        const location = 'SECTOR-' + pad(++locationSeq, 3);
+        tr.dataset.line = line;
         const cells = [
             text,
             now.getFullYear() + '.' + pad(now.getMonth() + 1, 2) + '.' + pad(now.getDate(), 2),
             pad(now.getHours(), 2) + ':' + pad(now.getMinutes(), 2) + ':' + pad(now.getSeconds(), 2),
-            location,
+            line,
         ];
         cells.forEach((value) => {
             const td = document.createElement('td');
             td.textContent = value;
             tr.appendChild(td);
         });
-        $('#log-body').appendChild(tr);
+
+        const tbody = $('#log-body');
+        const rows = Array.from(tbody.children);
+        const anchor = rows.find((row) => row.dataset.line > line);
+        if (anchor) tbody.insertBefore(tr, anchor);
+        else tbody.appendChild(tr);
+
         $('.log-wrap').scrollTop = $('.log-wrap').scrollHeight;
     }
 
