@@ -20,6 +20,22 @@
 
     const pad = (n, len) => String(n).padStart(len, '0');
 
+    const BUBBLE_LINES = [
+        'уже надо решать — хватит множить реальности',
+        'эта линия дошла до конца',
+        'дальше веток нет — это предел',
+        'пора выбрать главную линию',
+    ];
+    let bubbleTimer = null;
+
+    function showBubble(line) {
+        const bubble = $('#bubble');
+        bubble.textContent = line;
+        bubble.classList.remove('hidden');
+        if (bubbleTimer) clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(() => bubble.classList.add('hidden'), 3000);
+    }
+
     function showScreen(name) {
         Object.values(screens).forEach((s) => s.classList.add('hidden'));
         screens[name].classList.remove('hidden');
@@ -201,6 +217,10 @@
 
         if (node.level >= MAX_DEPTH) {
             el.classList.add('final');
+            el.addEventListener('click', () => {
+                const line = BUBBLE_LINES[Math.floor(Math.random() * BUBBLE_LINES.length)];
+                showBubble(line);
+            });
         }
 
         if (!node.loading && node.level < MAX_DEPTH && node.children.length < 2) {

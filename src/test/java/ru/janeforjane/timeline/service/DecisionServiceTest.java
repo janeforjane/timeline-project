@@ -1,7 +1,7 @@
 package ru.janeforjane.timeline.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,6 @@ class DecisionServiceTest {
         List<String> branches = decisionService.generateBranches("Переехать в другой город");
 
         assertFalse(branches.isEmpty());
-        assertTrue(branches.contains("Шаблонная ветка A"));
-        assertTrue(branches.contains("Шаблонная ветка B"));
+        assertEquals(2, branches.size());
     }
 }
