@@ -171,3 +171,77 @@ mvn test и mvn checkstyle:check зелёные;
 ![compaction.png](screenshots/compaction.png)
 
   ![usage-after-compact.png](screenshots/usage-after-compact.png)
+
+
+---
+
+# ДЗ#9 — проектирование UX, сборка design.md и экрана
+
+## Что сделано
+
+1. **DESIGN.md** (10 секций) в корне — атмосфера TVA, палитра, типографика, компоненты,
+   5 состояний, AI UX, motion, референсы, запреты.
+2. **Палитра и шрифты с источниками** — TVA-тема (github VanhGer/arch_TVA_theme):
+   фон `#231F17`, золото `#E27D1F`, рамка `#EE9835`, ветки `#58A1B1`; шрифт JetBrains Mono.
+3. **Референсы** (`design/references/`) — 21st.dev «Tidy Hierarchy Tree» (концепция раскладки,
+   не код), TVA-тема, ASCII Мисс Минутки, TVA-скрины.
+4. **Экран, собранный агентом по DESIGN.md** — single-page, plain HTML/CSS/JS (без React/Tailwind):
+   4 экрана (Ready? → ввод → загрузка → ветвление), tidy-дерево (SVG-линии + HTML-узлы),
+   лог-таблица с группировкой по «линии», HUD, рамка, фон-сетка, ASCII-маскот с анимацией.
+
+## Ключевые решения
+
+- Минимализм: без Firecrawl/Stitch/дизайн-критиков — палитру и референсы собрали вручную.
+- 21st.dev → взяли **концепцию** (tidy-раскладка: x=уровень, y=лист), а не код (React/@tanstack/d3 — не наш стек).
+- Дерево: горизонтально на ≥720px, **вертикально на <720px** (мобайл — естественный вертикальный скролл).
+- AI UX: экран загрузки («searching» + прогресс-бар) закрывает задержку LLM; fallback-ветки при недоступности.
+
+## Скриншоты
+
+- экран «Ready?» (десктоп)
+
+![ui-screen-1.png](screenshots/ui-screen-1.png)
+
+- экран «Ввод решения» (десктоп)
+
+![ui-screen-2.png](screenshots/ui-screen-2.png)
+
+- экран «Progress» (десктоп)
+
+![ui-screen-3.png](screenshots/ui-screen-3.png)
+
+- экран ветвления (десктоп)
+
+![ui-screen-4.png](screenshots/ui-screen-4.png)
+
+- экран «Ready?» (mobile)
+
+![ui-screen-1-mobile.png](screenshots/ui-screen-1-mobile.png)
+
+- экран «Ввод решения» (mobile)
+
+![ui-screen-2-mobile.png](screenshots/ui-screen-2-mobile.png)
+
+- экран «Progress» (mobile)
+
+![ui-screen-3-mobile.png](screenshots/ui-screen-3-mobile.png)
+
+- экран ветвления (mobile)
+
+![ui-screen-4-mobile.png](screenshots/ui-screen-4-mobile.png)
+
+
+## Как запустить и повторить проверку
+
+```bash
+mvn spring-boot:run    # http://localhost:8080
+````
+Флоу: Ready? → Enter → ввести решение → «Создать ветвление» → (загрузка) → дерево.
+Дальше: клик по узлу строит 2 ветки; hover на конечный узел → «Сделать основной линией событий»;
+клик на последний узел (глубина достигнута) → реплика маскота.
+
+Проверки: 
+```bash
+mvn test #(e2e-тест проходит флоу)
+mvn checkstyle:check # зелёные.
+```
