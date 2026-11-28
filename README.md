@@ -1,6 +1,6 @@
 # timeline — карта временной линии
 
-![main-page.png](docs/screenshots/main-page.png)
+![main-page-2.png](docs/screenshots/main-page-2.png)
 
 Учебный проект курса «AI-агенты». Веб-приложение для визуализации дерева последствий
 при принятии решений (эстетика TVA из «Локи»): пользователь вводит решение, LLM генерирует
@@ -16,6 +16,9 @@ JUnit 5 · Checkstyle · Spotless. Агент разработки: OpenCode 1.1
 
 - `AGENTS.md` — инструкции для агента (стек, команды, конвенции, запреты).
 - `src/main/java/ru/janeforjane/timeline/llm/AGENTS.md` — правило, действующее только на модуль `llm/`.
+- `DESIGN.md` — дизайн-спека экрана (атмосфера, цвета, типографика, компоненты, состояния, motion).
+- `design/references/` — референсы дизайна (TVA-тема, tidy-tree, ASCII Мисс Минутки).
+- `src/main/resources/static/` — фронт (single-page `index.html` + `styles.css` + `app.js` + ASCII-маскот).
 - `.opencode/` — скилл `write-tests`, команда `/wrong-branch`, плагин-hooks `project-guard.ts`,
   конфиг прав `opencode.json`.
 - `docs/plan.md` + `docs/memory.md` — память агента между сессиями (handoff).
@@ -27,7 +30,7 @@ JUnit 5 · Checkstyle · Spotless. Агент разработки: OpenCode 1.1
 mvn spring-boot:run    # http://localhost:8080
 ```
 
-## Текущее состояние (модуль 2 — GSD)
+## Модуль 2 — GSD
 
 В проект внедрён GSD-пайплайн (Git. Ship. Done): фазы Discuss → Plan → Execute → Verify → Ship,
 артефакты в `.planning/` (PROJECT / REQUIREMENTS / ROADMAP / STATE), память между сессиями.
@@ -40,3 +43,19 @@ mvn spring-boot:run    # http://localhost:8080
 - Управление контекстом — встроенное автосжатие opencode (compaction);
 
 Подробный отчёт по ДЗ и инструкция «как повторить проверку» — `docs/about.md`.
+
+## Текущее состояние (модуль 3 — UX, ДЗ#9)
+
+Фронтенд переработан под `DESIGN.md`: single-page без React/Tailwind/npm (plain HTML + CSS + vanilla JS).
+
+- 4 экрана: «Ready?» (Enter → дальше) → «Ввод» (терминал + «Создать ветвление») → «Загрузка»
+  (ретро прогресс-бар) → «Ветвление» (дерево + лог-таблица + HUD + рамка + сетка + маскот).
+- Дерево: tidy-раскладка (уровни = колонки, листья равномерно), SVG-линии + HTML-узлы;
+  клик по узлу → `POST /api/decision` → +2 ветки (данные — заглушка); hover на лист → подсветка
+  пути → «Сделать основной линией событий» (dissolve) → «Вернуться к ветвлению».
+- Лог-таблица группируется по «линии» (dotted-путь), sticky-заголовок; HUD (дата/время/IP-заглушка).
+- ASCII-маскот Мисс Минутки с анимациями (sway/blink/pulse), speech-bubble с репликами.
+- Адаптив: на мобильном (`<720px`) дерево становится вертикальным, маскот скрыт;
+  уважает `prefers-reduced-motion`.
+- Бэкенд — заглушка (`DecisionService` → `LlmClient`), `POST /api/decision → {branches}`.
+- Проверка: `mvn test` (unit + e2e Playwright) и `mvn checkstyle:check` зелёные.
