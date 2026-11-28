@@ -22,3 +22,19 @@
 - [ ] реальный LLM-слой в llm/ (OpenAI-совместимый, таймаут, structured output, fallback)
 - [ ] кэш по хэшу (узел + уровень), лимит вызовов на сессию
 - [ ] валидация пустого ввода
+
+## Сделано: Фаза 5 — сборка экрана по DESIGN.md (ДЗ#9, hw/09-ux)
+> Single-page (plain HTML + CSS + vanilla JS), без изменения бэкенда.
+
+- [x] Разбить фронт: `static/index.html` + `static/app.js` + `static/styles.css`
+- [x] 4 экрана: Ready? → Ввод → Загрузка → Ветвление (переключение на JS)
+- [x] Терминал ввода (мигающий курсор + бледная подсказка) + кнопка «Создать ветвление»
+- [x] Экран загрузки: «searching/initializing» + ретро прогресс-бар (мин. ~800 мс)
+- [x] Tidy-дерево: уровни=колонки(x), листья равномерно(y), узел=середина детей; SVG-линии + HTML-узлы
+- [x] Клик по узлу → POST /api/decision → +2 ветки (заглушка)
+- [x] hover на лист → подсветка пути + «Сделать основной линией событий» → dissolve → «Вернуться к ветвлению»
+- [x] Лог-таблица events/date/time/location (реальные события кликов) + HUD (дата/время/IP-заглушка)
+- [x] Рамка + фон-сетка + ASCII Мисс Минутки в `<pre>`
+- [x] Motion (@keyframes/transition) + prefers-reduced-motion; состояния ready/empty/loading/partial/error/success/collapsed; адаптив
+- [x] Обновить `DecisionPageE2eTest` под новый флоу (2 теста: дерево + клик по узлу)
+- [x] `mvn test` и `mvn checkstyle:check` зелёные

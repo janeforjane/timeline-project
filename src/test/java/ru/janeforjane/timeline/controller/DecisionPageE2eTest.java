@@ -1,10 +1,7 @@
 package ru.janeforjane.timeline.controller;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;
@@ -17,8 +14,6 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class DecisionPageE2eTest {
-
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     @LocalServerPort private int port;
 
@@ -38,21 +33,41 @@ class DecisionPageE2eTest {
     }
 
     @Test
-    void should_render_branches_when_decision_submitted() throws Exception {
+    void should_render_tree_when_decision_submitted() throws Exception {
         try (BrowserContext context = browser.newContext()) {
             Page page = context.newPage();
             page.navigate("http://localhost:" + port + "/");
 
+            page.keyboard().press("Enter");
             page.fill("#decision", "Переехать в другой город");
-            page.click("button[type=submit]");
-            page.waitForFunction("() => document.getElementById('result').textContent.length > 0");
+            page.click("#create-btn");
 
-            String text = page.textContent("#result");
-            JsonNode response = OBJECT_MAPPER.readTree(text);
-            JsonNode branches = response.get("branches");
+            page.waitForSelector("#tree .node");
 
-            assertTrue(branches.isArray(), "Ожидали поле branches в ответе");
-            assertFalse(branches.isEmpty(), "Ожидали непустой список веток");
+            String treeText = page.textContent("#tree");
+
+            assertTrue(
+                    treeText.contains("Переехать в другой город"),
+                    "Ожидали корневое решение в дереве");
+            assertTrue(treeText.contains("Шаблонная ветка A"), "Ожидали ветку A в дереве");
+            assertTrue(treeText.contains("Шаблонная ветка B"), "Ожидали ветку B в дереве");
+        }
+    }
+
+    @Test
+    void should_add_branches_when_node_clicked() throws Exception {
+        try (BrowserContext context = browser.newContext()) {
+            Page page = context.newPage();
+            page.navigate("http://localhost:" + port + "/");
+
+            page.keyboard().press("Enter");
+            page.fill("#decision", "Переехать в другой город");
+            page.click("#create-btn");
+
+            page.waitForSelector("#tree .node.clickable");
+            page.click("#tree .node.clickable");
+
+            page.waitForFunction("() => document.querySelectorAll('#tree .node').length >= 5");
         }
     }
 }

@@ -3,52 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Timeline — карта временной линии</title>
-    <style>
-        body {
-            font-family: monospace;
-            background: #0b0b0f;
-            color: #d4af37;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 2rem;
-        }
-        input {
-            width: 20rem;
-            padding: 0.5rem;
-            margin-right: 0.5rem;
-        }
-        button {
-            padding: 0.5rem 1rem;
-            cursor: pointer;
-        }
-        pre {
-            margin-top: 1.5rem;
-            text-align: left;
-        }
-    </style>
+    <title>timeline — карта временной линии</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <h1>ВРЕМЕННОЕ УПРАВЛЕНИЕ</h1>
-    <form id="decision-form">
-        <label for="decision">Введи решение:</label>
-        <input type="text" id="decision" name="decision" placeholder="Например: согласиться на повышение" required>
-        <button type="submit">Построить линию</button>
-    </form>
-    <pre id="result"></pre>
-    <script>
-        document.getElementById('decision-form').addEventListener('submit', async (event) => {
-            event.preventDefault();
-            const decision = document.getElementById('decision').value;
-            const response = await fetch('/api/decision', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({decision})
-            });
-            const data = await response.json();
-            document.getElementById('result').textContent = JSON.stringify(data, null, 2);
-        });
-    </script>
+
+    <section id="screen-ready" class="screen screen-ready" aria-label="Стартовый экран">
+        <p class="ready-text">ready?<span class="cursor">▌</span></p>
+        <p class="ready-hint">press ENTER</p>
+    </section>
+
+    <section id="screen-input" class="screen screen-input hidden" aria-label="Ввод решения">
+        <div class="frame frame-center">
+            <h1 class="title">timeline</h1>
+            <p class="subtitle">Карта временной линии. Введи решение — Временное Управление построит развилку последствий.</p>
+            <div class="terminal">
+                <span class="prompt">&gt;</span>
+                <input id="decision" type="text" autocomplete="off" spellcheck="false"
+                       placeholder="например: согласиться на повышение с переездом" aria-label="Решение">
+            </div>
+            <button id="create-btn" class="btn" type="button">Создать ветвление</button>
+        </div>
+    </section>
+
+    <section id="screen-loading" class="screen screen-loading hidden" aria-label="Загрузка">
+        <p id="loading-status" class="loading-status" aria-live="polite">searching</p>
+        <div class="progress"><div id="progress-fill" class="progress-fill"></div></div>
+    </section>
+
+    <section id="screen-branch" class="screen screen-branch hidden" aria-label="Ветвление">
+        <div class="frame">
+            <div class="hud hud-left">
+                <div class="hud-item">date: <span id="hud-date">—</span></div>
+                <div class="hud-item">time: <span id="hud-time">—</span></div>
+            </div>
+            <div class="hud hud-right">
+                <div class="hud-item">ip: <span id="hud-ip">10.9.20.16</span></div>
+            </div>
+            <p id="note" class="note hidden" role="status">LLM недоступна — показаны шаблонные ветки</p>
+            <h1 class="title title-branch">timeline</h1>
+            <div class="tree-viewport">
+                <div id="tree" class="tree"></div>
+            </div>
+            <div class="log-wrap">
+                <table class="log">
+                    <thead>
+                        <tr><th>events</th><th>date</th><th>time</th><th>location</th></tr>
+                    </thead>
+                    <tbody id="log-body"></tbody>
+                </table>
+            </div>
+            <button id="back-btn" class="btn btn-back hidden" type="button">Вернуться к ветвлению</button>
+            <pre id="mascot" class="mascot" aria-hidden="true"></pre>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
 </body>
 </html>

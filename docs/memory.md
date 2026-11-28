@@ -12,6 +12,7 @@
 - GSD-пайплайн установлен, проект инициализирован: `.planning/PROJECT.md`, `REQUIREMENTS.md` (16 v1-требований), `ROADMAP.md` (4 фазы, режим MVP), `STATE.md`.
 - Конфиг GSD (`/gsd-settings`): `model_profile=inherit`, TDD on, commit_docs on, branching none, worktrees off.
 - `/gsd-pause-work` — handoff `.planning/.continue-here.md` + `.planning/HANDOFF.json`.
+- ДЗ#9 (hw/09-ux): переработан фронт под DESIGN.md — single-page (`static/index.html` + `app.js` + `styles.css`), 4 экрана (Ready?/Ввод/Загрузка/Ветвление), tidy-дерево на SVG-линиях + HTML-узлах, клик по узлу → +2 ветки, hover→подсветка пути→«сделать основной линией»→dissolve, лог-таблица, HUD, рамка, сетка, ASCII Мисс Минутки, prefers-reduced-motion, адаптив. Бэкенд не тронут. e2e-тест обновлён (2 теста), `mvn test` + `mvn checkstyle:check` зелёные.
 
 ## Решения
 - Спринг 3.3.5 как стабильная ветка 3.x; компиляция под Java 17 (`java.version=17`), в среде установлен JDK 21 — работает через `release`.
@@ -34,6 +35,14 @@
 - Фаза 3: PostgreSQL (таблицы `decision`/`node`/`edge`).
 - Фаза 4: карта линии + история.
 
+## Решения по Фазе 5 (ДЗ#9, hw/09-ux)
+- Фронт разбит на три файла: `static/index.html` + `static/app.js` + `static/styles.css` (plain, без React/Tailwind/npm).
+- HUD IP — фейковый фикс-адрес (декорация), бэкенд не меняем и внешние API не дёргаем.
+- Экран загрузки — искусственная минимальная пауза ~800 мс, чтобы ретро прогресс-бар был видим (заглушка отвечает мгновенно).
+- Бэкенд остаётся заглушкой: `POST /api/decision → {branches}` (DecisionService/LlmClient не трогаем).
+- Дерево: tidy-раскладка на vanilla JS (x=уровень, y=слот листа, внутренний узел=середина детей); SVG рисует только линии, узлы — абсолютные HTML-div (проще перенос текста/hover/клик).
+- Лог-таблица формируется на клиенте из событий кликов (последствие + реальное время + location-заглушка).
+
 ## Ловушки
 - Checkstyle 9.3 (дефолт maven-checkstyle-plugin 3.5.0) не понимает records — `WhitespaceAround` падает на `{}`; фикс — checkstyle 10.x + `allowEmptyTypes`.
 - `LineLength`, `FileTabCharacter`, `RegexpSingleline` (System.out) живут под `Checker`, а не `TreeWalker`.
@@ -42,3 +51,6 @@
 - Playwright Java при первом `Playwright.create()` качает НЕ только chromium, а Firefox и WebKit тоже — первый прогон `mvn test` занял ~9 мин. После кэширования браузеров — секунды. В чистом CI нужно явно ставить только `install chromium` заранее.
 - Playwright MCP (opencode) по умолчанию ищет канал `chrome` (`/opt/google/chrome/chrome`), которого нет — для скриншотов через MCP нужен `install chrome` или `--browser chromium`; e2e-тест на Java этот момент не затрагивает.
 - `~/.gsd/defaults.json` (глобальные дефолты GSD) не сохраняются — opencode запрещает доступ к внешним директориям (`external_directory` deny). Фикс: разрешить `~/.gsd/**` в `.opencode/opencode.json`.
+- pkill -f по шаблону имени совпадает с собственной shell-командой → вешает; гасить процессы по PID.
+- Playwright MCP не запускает браузер (нужен chrome-канал) — скрины делает пользователь вручную;
+    агент проверяет UI только через Playwright Java e2e.
