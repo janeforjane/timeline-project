@@ -12,8 +12,6 @@ public class LlmClient {
 
     public List<String> generate(String decision) {
         log.info("LLM stub: generating branches for decision '{}'", decision);
-        return List.of(
-                "тестовый вариант 1",
-                "тестовый вариант 2");
+        return List.of("тестовый вариант 1", "тестовый вариант 2");
     }
 }

@@ -145,6 +145,7 @@
         const rowGap = parseFloat(css.getPropertyValue('--row-gap'));
         const nodeW = parseFloat(css.getPropertyValue('--node-width'));
         const pad = parseFloat(css.getPropertyValue('--tree-pad'));
+        const vertical = window.matchMedia('(max-width: 720px)').matches;
 
         const coords = new Map();
         let maxLevel = 0;
@@ -152,15 +153,20 @@
         const walk = (n) => {
             maxLevel = Math.max(maxLevel, n.level);
             maxSlot = Math.max(maxSlot, n.slot);
-            const x = pad + n.level * colGap;
-            const y = pad + n.slot * rowGap;
+            const x = vertical ? pad + n.slot * rowGap : pad + n.level * colGap;
+            const y = vertical ? pad + n.level * colGap : pad + n.slot * rowGap;
             coords.set(n.id, { x, y });
             n.children.forEach(walk);
         };
         walk(root);
 
-        tree.style.width = pad * 2 + maxLevel * colGap + nodeW + 'px';
-        tree.style.height = pad * 2 + maxSlot * rowGap + rowGap + 'px';
+        if (vertical) {
+            tree.style.width = pad * 2 + maxSlot * rowGap + nodeW + 'px';
+            tree.style.height = pad * 2 + maxLevel * colGap + rowGap + 'px';
+        } else {
+            tree.style.width = pad * 2 + maxLevel * colGap + nodeW + 'px';
+            tree.style.height = pad * 2 + maxSlot * rowGap + rowGap + 'px';
+        }
 
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('class', 'links');
@@ -182,19 +188,27 @@
     function drawEdge(svg, parent, child, coords) {
         const p = coords.get(parent.id);
         const c = coords.get(child.id);
-        const nodeW = parseFloat(
-            getComputedStyle(document.documentElement).getPropertyValue('--node-width'),
-        );
-        const x1 = p.x + nodeW / 2;
-        const x2 = c.x - nodeW / 2;
-        const mx = (x1 + x2) / 2;
+        const css = getComputedStyle(document.documentElement);
+        const nodeW = parseFloat(css.getPropertyValue('--node-width'));
+        const nodeH = parseFloat(css.getPropertyValue('--node-height'));
+        const vertical = window.matchMedia('(max-width: 720px)').matches;
 
         const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         group.setAttribute('class', 'edge');
         if (child.primary) group.classList.add('gold');
 
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', `M ${x1} ${p.y} H ${mx} V ${c.y} H ${x2}`);
+        if (vertical) {
+            const y1 = p.y + nodeH / 2;
+            const y2 = c.y - nodeH / 2;
+            const my = (y1 + y2) / 2;
+            path.setAttribute('d', `M ${p.x} ${y1} V ${my} H ${c.x} V ${y2}`);
+        } else {
+            const x1 = p.x + nodeW / 2;
+            const x2 = c.x - nodeW / 2;
+            const mx = (x1 + x2) / 2;
+            path.setAttribute('d', `M ${x1} ${p.y} H ${mx} V ${c.y} H ${x2}`);
+        }
         group.appendChild(path);
         svg.appendChild(group);
         edgeEls.set(child.id, group);
@@ -410,4 +424,8 @@
 
     tickClock();
     setInterval(tickClock, 1000);
+
+    window.matchMedia('(max-width: 720px)').addEventListener('change', () => {
+        if (root) renderTree();
+    });
 })();

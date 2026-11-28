@@ -9,6 +9,7 @@
     --col-gap: 260px;
     --row-gap: 120px;
     --node-width: 220px;
+    --node-height: 46px;
     --tree-pad: 130px;
 }
 
@@ -536,6 +537,8 @@ body {
 
     .node { font-size: 11px; }
     .mascot-wrap { display: none; }
+    .mascot,
+    .mascot-blink { display: none; }
     .hud { font-size: 10px; }
 }
 
