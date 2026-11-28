@@ -401,6 +401,13 @@
         })
         .catch(() => {});
 
+    fetch('miss-minutes-blink.txt')
+        .then((res) => res.text())
+        .then((text) => {
+            $('#mascot-blink').textContent = text;
+        })
+        .catch(() => {});
+
     tickClock();
     setInterval(tickClock, 1000);
 })();
