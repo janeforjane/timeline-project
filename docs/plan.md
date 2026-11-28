@@ -38,3 +38,12 @@
 - [x] Motion (@keyframes/transition) + prefers-reduced-motion; состояния ready/empty/loading/partial/error/success/collapsed; адаптив
 - [x] Обновить `DecisionPageE2eTest` под новый флоу (2 теста: дерево + клик по узлу)
 - [x] `mvn test` и `mvn checkstyle:check` зелёные
+
+### Доработки Фазы 5 (по ревью, всё сделано)
+- [x] Корень не обрезается: `--tree-pad` 130px / моб 85px (≥ половины ширины узла)
+- [x] Узлы: обрезка до 4 строк (`-webkit-line-clamp` + `title`-тултип), текст по левому краю, `--row-gap` 120px/104px
+- [x] Лог-таблица: группировка по `line` (dotted-путь `1.2.1`), вставка по возрастанию `dataset.line`, шапка `location`→`line`, sticky-заголовок
+- [x] Маскот: персонаж на верхней границе таблицы (z-index 10, opacity 1 + свечение), speech-bubble слева сверху
+- [x] Маскот оживлён: sway (±2px/4s), blink (закрытые глаза ~0.16s/4s, кадры меняются местами, а не накладываются), pulse (drop-shadow 3↔9px/3s); prefers-reduced-motion
+- [x] Мобильный (`<720px`): вертикальное дерево (слоты→ширина, уровни→высота) + перерисовка по `matchMedia change`; маскот скрыт
+- [x] `LlmClient` (вручную изменён на demo-ветки): разбил длинные строки под checkstyle, тесты переведены на контракт (size==2 / node-count)
