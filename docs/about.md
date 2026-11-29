@@ -29,49 +29,52 @@ JUnit 5 · Checkstyle · Spotless. Агент: OpenCode 1.19.0 на DeepSeek.
 - По завершении обнови docs/memory.md (сделано / решение / дальше / ловушки) и отметь чекбоксы в docs/plan.md.
 ```
 
-![todo.png](screenshots/todo.png)
+![todo.png](screenshots/hw03/todo.png)
 
 ## Правило по путям + как проверили
 Вложенный `src/main/java/ru/janeforjane/timeline/llm/AGENTS.md` действует только в модуле `llm/`.
 Проверка: задача в `llm/` → агент сослался на `llm/AGENTS.md` (таймаут, fallback, structured output);
 задача в `controller/` → этих правил не видел, руководствовался только глобальным `AGENTS.md`
 (и отказался класть бизнес-логику в контроллер).
-Скрины: `screenshots/embedded-agents-1.png`, `embedded-agents-2.png`, `embedded-agents-3.png`.
+Скрины: `screenshots/hw03/embedded-agents-1.png`, `embedded-agents-2.png`, `embedded-agents-3.png`.
 
-![embedded-agents-1.png](screenshots/embedded-agents-1.png)
+![embedded-agents-1.png](screenshots/hw03/embedded-agents-1.png)
 
-![embedded-agents-2.png](screenshots/embedded-agents-2.png)
+![embedded-agents-2.png](screenshots/hw03/embedded-agents-2.png)
 
-![embedded-agents-3.png](screenshots/embedded-agents-3.png)
+![embedded-agents-3.png](screenshots/hw03/embedded-agents-3.png)
 
 ## Навыки (по одной строке)
 - `write-tests` (скилл, авто) — процедура написания JUnit-тестов по конвенции `should_..._when_...`.
 - `/wrong-branch` (команда, ручная) — перенос незакоммиченных изменений с текущей ветки в новую.
 
 ## Скриншоты
-1. Блокировка `.env` — `screenshots/permission-env-deny-1.png`, `permission-env-deny-2.png`.
 
-![permission-env-deny-1.png](screenshots/permission-env-deny-1.png)
+Скрины этого ДЗ — docs/screenshots/hw03/.
 
-![permission-env-deny-2.png](screenshots/permission-env-deny-2.png)
+1. Блокировка `.env` — `screenshots/hw03/permission-env-deny-1.png`, `permission-env-deny-2.png`.
 
-2. Срабатывание линтера — `screenshots/linter-hook-works-1.png`, `linter-hook-works-2.png`.
+![permission-env-deny-1.png](screenshots/hw03/permission-env-deny-1.png)
 
-![linter-hook-works-1.png](screenshots/linter-hook-works-1.png)
+![permission-env-deny-2.png](screenshots/hw03/permission-env-deny-2.png)
 
-![linter-hook-works-2.png](screenshots/linter-hook-works-2.png)
+2. Срабатывание линтера — `screenshots/hw03/linter-hook-works-1.png`, `linter-hook-works-2.png`.
 
-3. Продолжение по памяти — `screenshots/mem-1.png`.
+![linter-hook-works-1.png](screenshots/hw03/linter-hook-works-1.png)
 
-![mem-1.png](screenshots/mem-1.png)
+![linter-hook-works-2.png](screenshots/hw03/linter-hook-works-2.png)
 
-4. Зелёный e2e-тест — `screenshots/e2e-green.png`.
+3. Продолжение по памяти — `screenshots/hw03/mem-1.png`.
 
-![playwright-todo.png](screenshots/playwright-todo.png)
+![mem-1.png](screenshots/hw03/mem-1.png)
 
-![e2e-green-1.png](screenshots/e2e-green-1.png)
+4. Зелёный e2e-тест — `screenshots/hw03/e2e-green-1.png`, `screenshots/hw03/e2e-green-2.png`.
 
-![e2e-green-2.png](screenshots/e2e-green-2.png)
+![playwright-todo.png](screenshots/hw03/playwright-todo.png)
+
+![e2e-green-1.png](screenshots/hw03/e2e-green-1.png)
+
+![e2e-green-2.png](screenshots/hw03/e2e-green-2.png)
 
 
 ---
@@ -97,15 +100,15 @@ npx @opengsd/gsd-core@latest --opencode --local
 
 **Шаг 1 — карта кода.** /gsd-map-codebase → .planning/codebase/ (7 файлов: STACK, ARCHITECTURE, STRUCTURE, CONVENTIONS, TESTING, INTEGRATIONS, CONCERNS).
 codebase map
-![gsd-codebase-map.png](screenshots/gsd-codebase-map.png)
+![gsd-codebase-map.png](screenshots/hw06/gsd-codebase-map.png)
 
 **Шаг 2 — настройка.** /gsd-settings → профиль моделей inherit (DeepSeek), TDD On, Auto-Advance Off, коммит .planning/ On, остальное дефолт.
 настройки GSD
-![gsd-settings.png](screenshots/gsd-settings.png)
+![gsd-settings.png](screenshots/hw06/gsd-settings.png)
 
 **Шаг 3 — инициализация проекта.** /gsd-new-project → вопросы (Полный MVP, PostgreSQL сразу, вертикальный MVP) → созданы PROJECT.md, REQUIREMENTS.md (16 требований v1), ROADMAP.md (4 фазы), STATE.md.
 артефакты / ROADMAP
-![gsd-roadmap.png](screenshots/gsd-roadmap.png)
+![gsd-roadmap.png](screenshots/hw06/gsd-roadmap.png)
 
 **Проверка результата.** 
 mvn test и mvn checkstyle:check зелёные; 
@@ -137,18 +140,18 @@ mvn test и mvn checkstyle:check зелёные;
 - Наблюдение: за ДЗ#6 эти файлы не менялись — GSD пишет в свой `STATE.md`, а не сюда; 
    чтобы handoff обновился, агента нужно попросить явно:
 
-    ![forced-memory-1.png](screenshots/forced-memory-1.png)
+    ![forced-memory-1.png](screenshots/hw06/forced-memory-1.png)
 
-    ![forced-memory-2.png](screenshots/forced-memory-2.png)
+    ![forced-memory-2.png](screenshots/hw06/forced-memory-2.png)
 
 ### Демонстрация «сохранение → извлечение»
 1. `/gsd-pause-work` — сохраняет состояние (чекпойнт).
 
-    ![gsd-pause-work.png](screenshots/gsd-pause-work.png)
+    ![gsd-pause-work.png](screenshots/hw06/gsd-pause-work.png)
 
 2. Новая сессия → `/gsd-resume-work` — восстанавливается с того же места.
 
-   ![gsd-resume.png](screenshots/gsd-resume.png)
+   ![gsd-resume.png](screenshots/hw06/gsd-resume.png)
 
 
 ## 3. Быстрые команды + hooks
@@ -160,18 +163,19 @@ mvn test и mvn checkstyle:check зелёные;
 
 - **Автосжатие** — встроенный compaction в opencode, включён по умолчанию.
   срабатывает автоматически, при приближении к лимиту.
-  ![compaction-default-settings.png](screenshots/compaction-default-settings.png)
+  ![compaction-default-settings.png](screenshots/hw06/compaction-default-settings.png)
 - **Принудительное сжатие (слэш-команда)** - встроенная команда compaction в opencode. 
    Инициирует сжатие контекста.
   
  Usage до и после compaction:
 
-  ![usage-before-compact.png](screenshots/usage-before-compact.png)
+  ![usage-before-compact.png](screenshots/hw06/usage-before-compact.png)
 
-![compaction.png](screenshots/compaction.png)
+![compaction.png](screenshots/hw06/compaction.png)
 
-  ![usage-after-compact.png](screenshots/usage-after-compact.png)
+  ![usage-after-compact.png](screenshots/hw06/usage-after-compact.png)
 
+Скрины этого ДЗ — docs/screenshots/hw06/.
 
 ---
 
@@ -212,37 +216,41 @@ UI-фаза прогнана через GSD-цикл (Фаза 2 «Дерево 
 
 ## Скриншоты
 
+Скрины этого ДЗ — docs/screenshots/hw09/.
+
+UX-скрины — только ui-screen-*.png; скрины GSD/e2e из ДЗ#3/6 лежат в docs/screenshots/hw03/ и hw06/ и к этой секции не относятся.
+
 - экран «Ready?» (десктоп)
 
-![ui-screen-1.png](screenshots/ui-screen-1.png)
+![ui-screen-1.png](screenshots/hw09/ui-screen-1.png)
 
 - экран «Ввод решения» (десктоп)
 
-![ui-screen-2.png](screenshots/ui-screen-2.png)
+![ui-screen-2.png](screenshots/hw09/ui-screen-2.png)
 
 - экран «Progress» (десктоп)
 
-![ui-screen-3.png](screenshots/ui-screen-3.png)
+![ui-screen-3.png](screenshots/hw09/ui-screen-3.png)
 
 - экран ветвления (десктоп)
 
-![ui-screen-4.png](screenshots/ui-screen-4.png)
+![ui-screen-4.png](screenshots/hw09/ui-screen-4.png)
 
 - экран «Ready?» (mobile)
 
-![ui-screen-1-mobile.png](screenshots/ui-screen-1-mobile.png)
+![ui-screen-1-mobile.png](screenshots/hw09/ui-screen-1-mobile.png)
 
 - экран «Ввод решения» (mobile)
 
-![ui-screen-2-mobile.png](screenshots/ui-screen-2-mobile.png)
+![ui-screen-2-mobile.png](screenshots/hw09/ui-screen-2-mobile.png)
 
 - экран «Progress» (mobile)
 
-![ui-screen-3-mobile.png](screenshots/ui-screen-3-mobile.png)
+![ui-screen-3-mobile.png](screenshots/hw09/ui-screen-3-mobile.png)
 
 - экран ветвления (mobile)
 
-![ui-screen-4-mobile.png](screenshots/ui-screen-4-mobile.png)
+![ui-screen-4-mobile.png](screenshots/hw09/ui-screen-4-mobile.png)
 
 
 ## Вердикт (ручной чек экрана против DESIGN.md)
