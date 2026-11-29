@@ -41,7 +41,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   1. Пользователь видит дерево глубиной 3 и шириной 2: 1 корень → 2 ветки → 4 последствия → 8 финалов
   2. Клик по узлу открывает панель с текстом последствия и кнопкой «Продолжить эту ветку»
   3. На уровне 3 вместо следующей развилки пользователь видит итог (`final_summary`)
-**Plans**: TBD
+**Plans**: 3 plans
 **UI hint**: yes
 
 ### Phase 3: Персистентность
@@ -75,6 +75,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. LLM-слой и ввод решения | 0/TBD | Not started | - |
-| 2. Дерево последствий | 0/TBD | Not started | - |
+| 2. Дерево последствий | 3 | Planned | - |
 | 3. Персистентность | 0/TBD | Not started | - |
 | 4. Карта линии и история | 0/TBD | Not started | - |

@@ -47,3 +47,7 @@
 - [x] Маскот оживлён: sway (±2px/4s), blink (закрытые глаза ~0.16s/4s, кадры меняются местами, а не накладываются), pulse (drop-shadow 3↔9px/3s); prefers-reduced-motion
 - [x] Мобильный (`<720px`): вертикальное дерево (слоты→ширина, уровни→высота) + перерисовка по `matchMedia change`; маскот скрыт
 - [x] `LlmClient` (вручную изменён на demo-ветки): разбил длинные строки под checkstyle, тесты переведены на контракт (size==2 / node-count)
+
+## Сделано: GSD discuss+plan Фазы 2 (ДЗ#9)
+- [x] /gsd-discuss-phase 2 + /gsd-plan-phase 2 — UI-фаза «Дерево последствий»
+  (артефакты `.planning/phases/02-derevo-posledstviy/`: 02-CONTEXT, 02-RESEARCH, 02-01..03-PLAN, 02-VALIDATION; верификация PASSED)

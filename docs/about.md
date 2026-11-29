@@ -198,6 +198,18 @@ mvn test и mvn checkstyle:check зелёные;
 
 Техническое устройство фронтенда — `docs/frontend.md`
 
+## GSD-процесс (discuss + plan)
+
+UI-фаза прогнана через GSD-цикл (Фаза 2 «Дерево последствий»):
+- `/gsd-discuss-phase 2` → `.planning/phases/02-derevo-posledstviy/02-CONTEXT.md` (решения D-01…D-21);
+- `/gsd-plan-phase 2 --research` → `02-RESEARCH.md` + `02-01/02/03-PLAN.md` (3 плана, 6 задач) + `02-VALIDATION.md` (верификация PASSED);
+- `STATE.md` / `ROADMAP.md` / `docs/plan.md` синхронизированы (Фаза 2: 3/3 плана, «Planned»).
+
+## Продуктовый research
+
+`docs/research.md` — 3 аналога (Tidy Hierarchy Tree, TVA-интерфейс, ASCII Мисс Минутки)
+с осями «features / UX / UI» и явным «взяли / отвергли». Этот контекст ушёл агенту до сборки экрана.
+
 ## Скриншоты
 
 - экран «Ready?» (десктоп)
