@@ -17,6 +17,7 @@
 - Маскот «оживлён»: обёртка `.mascot-wrap` (absolute) + два `<pre>` (базовый `miss-minutes.txt` и blink-кадр `miss-minutes-blink.txt` поверх, top/left 0). Анимации: sway `translateY ±2px/4s`, blink (opacity 0→1 на ~0.16s каждые ~4s), pulse (drop-shadow 3px↔9px/3s). `prefers-reduced-motion` отключает всё + `display:none` для blink-кадра. На мобильном маскот скрыт (`.mascot-wrap display:none`).
 - Моргание не срабатывало: blink-кадр накладывался поверх базового, но базовый оставался видимым (opacity 1), поэтому тонкие `-` (закрытые глаза) не перекрывали `@`-глаза. Фикс: базовый кадр тоже анимируется (`mascot-blink-hide`, opacity→0 в окно моргания) — кадры меняются местами, а не накладываются.
 - Дерево адаптивное: на `max-width: 720px` — вертикальная ориентация (`vertical = matchMedia(...).matches` в `renderTree`/`drawEdge`; в vertical x=слоты×rowGap, y=уровни×colGap; SVG-локоть `M p.x y1 V my H c.x V y2` с отступом `--node-height/2`). Перерисовка при переключении брейкпоинта через `matchMedia(...).addEventListener('change', ...)`. Маскот на мобайле скрыт (`display:none` для `.mascot`/`.mascot-blink`). Проверено Playwright-пробой: desktop root→child по горизонтали, mobile/resize root→child по вертикали (RESIZED == MOBILE).
+- ДЗ#12 (hw/12-mvp): health-эндпоинт для Amvera — `HealthController` `GET /api/health` → 200 `{"status":"UP"}` (Map, без БД/LLM/авторизации) + юнит-тест `HealthControllerTest` (`@WebMvcTest` + MockMvc).
 
 ## Решения
 - Спринг 3.3.5 как стабильная ветка 3.x; компиляция под Java 17 (`java.version=17`), в среде установлен JDK 21 — работает через `release`.
@@ -32,12 +33,14 @@
 - `model_profile=inherit` — сессия opencode/DeepSeek, тиры Anthropic не применимы.
 - Деплой — российский PaaS для JVM (Amvera или аналог), fat jar без Docker (вместо TimeWeb Cloud).
 - Структура фаз — Vertical MVP (вертикальные срезы).
+- Health-эндпоинт вынесен в отдельный `HealthController` (не в `DecisionController`), чтобы `@WebMvcTest(HealthController.class)` не тянул `DecisionService`; тело — `Map.of("status","UP")` вместо record/DTO (эндпоинт разовый, тривиальный).
 
 ## Дальше
 - Фаза 1 (GSD): реальный LLM-слой в `llm/` (OpenAI-совместимый вызов с таймаутом + structured output + fallback по правилам из `llm/AGENTS.md`) + валидация ввода.
 - Фаза 2: дерево последствий 3×2 (TVA-эстетика).
 - Фаза 3: PostgreSQL (таблицы `decision`/`node`/`edge`).
 - Фаза 4: карта линии + история.
+- ДЗ#12: деплой на Amvera — залить fat jar, проверить `GET /api/health` (200, `{"status":"UP"}`) как liveness-чек.
 
 ## Решения по Фазе 5 (ДЗ#9, hw/09-ux)
 - Фронт разбит на три файла: `static/index.html` + `static/app.js` + `static/styles.css` (plain, без React/Tailwind/npm).

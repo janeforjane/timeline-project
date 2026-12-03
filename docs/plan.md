@@ -51,3 +51,8 @@
 ## Сделано: GSD discuss+plan Фазы 2 (ДЗ#9)
 - [x] /gsd-discuss-phase 2 + /gsd-plan-phase 2 — UI-фаза «Дерево последствий»
   (артефакты `.planning/phases/02-derevo-posledstviy/`: 02-CONTEXT, 02-RESEARCH, 02-01..03-PLAN, 02-VALIDATION; верификация PASSED)
+
+## Сделано: health-эндпоинт (ДЗ#12, hw/12-mvp)
+- [x] `GET /api/health` → 200 OK, тело `{"status":"UP"}` (`HealthController`, без БД/LLM/авторизации)
+- [x] юнит-тест `HealthControllerTest` (`@WebMvcTest` + MockMvc)
+- [x] `mvn test` и `mvn checkstyle:check` зелёные
