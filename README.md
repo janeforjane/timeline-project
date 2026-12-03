@@ -44,7 +44,7 @@ mvn spring-boot:run    # http://localhost:8080
 
 Подробный отчёт по ДЗ и инструкция «как повторить проверку» — `docs/about.md`.
 
-## Текущее состояние (модуль 3 — UX, ДЗ#9)
+## Модуль 3 — UX, ДЗ#9
 
 Фронтенд переработан под `DESIGN.md`: single-page без React/Tailwind/npm (plain HTML + CSS + vanilla JS).
 
@@ -59,3 +59,13 @@ mvn spring-boot:run    # http://localhost:8080
   уважает `prefers-reduced-motion`.
 - Бэкенд — заглушка (`DecisionService` → `LlmClient`), `POST /api/decision → {branches}`.
 - Проверка: `mvn test` (unit + e2e Playwright) и `mvn checkstyle:check` зелёные.
+
+## Текущее состояние: Модуль 4 — MVP и деплой (ДЗ#12)
+
+Приложение задеплоено на Amvera (российский PaaS для JVM):
+
+- Прод: **https://timeline-janeforjane.msk1.amvera.tech/**
+- Health: `/api/health` → `{"status":"UP"}`
+
+Деплой — `git push amvera master` (Amvera собирает Maven и запускает `java -jar`).
+Конфиг — `amvera.yml`; статика раздаётся из JAR; секреты — во вкладке «Переменные» Amvera.

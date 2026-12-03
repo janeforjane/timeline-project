@@ -279,3 +279,36 @@ mvn spring-boot:run    # http://localhost:8080
 mvn test #(e2e-тест проходит флоу)
 mvn checkstyle:check # зелёные.
 ```
+
+---
+
+# ДЗ#12 — прототип → MVP, деплой на Amvera
+
+## Что сделано
+
+1. **MVP-фронт** — собран ранее (ДЗ#9): 4 экрана, tidy-дерево, лог-таблица, HUD, маскот, адаптив. По критерию «собран фронт MVP» закрыт.
+2. **Health-эндпоинт** — `GET /api/health` → `{"status":"UP"}` (проверка живости, заготовка под health-check в ДЗ#18).
+3. **Деплой на Amvera** — российский PaaS для JVM (прод-адрес ниже).
+4. `amvera.yml` — конфиг сборки/запуска (JVM Maven 17, `clean package -DskipTests`, jarName, порт 8080).
+
+## Почему не Vercel / shadcn
+
+- Vercel — хостинг статики/JS (React/Next.js), а проект — **Java Spring Boot** (монолит: UI раздаёт тот же сервлет).
+- Библиотеки быстрого прототипирования (shadcn/Tailwind) — не наш стек: осознанно **plain HTML/CSS/JS** (зафиксировано в ДЗ#9).
+- Поэтому «захостить» реализовано на **Amvera** — это JVM-аналог Vercel.
+
+## Как работает деплой
+
+`git push amvera master` → Amvera собирает (Maven) и запускает (`java -jar`). Статика (`src/main/resources/static`) раздаётся из JAR автоматически. Секреты — во вкладке «Переменные» Amvera.
+
+## Скриншоты
+
+Скрины этого ДЗ — `docs/screenshots/hw12/`.
+
+![deploy-main-screen.png](screenshots/hw12/deploy-main-screen.png)
+
+
+## Прод
+
+- **https://timeline-janeforjane.msk1.amvera.tech/** → экран Ready?
+- `https://timeline-janeforjane.msk1.amvera.tech/api/health` → `{"status":"UP"}`
