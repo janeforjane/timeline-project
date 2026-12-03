@@ -1,0 +1,13 @@
+---
+meta:
+  environment: jvm
+  toolchain:
+    name: maven
+    version: "17"
+
+build:
+  args: -DskipTests
+
+run:
+  jarName: timeline-0.0.1-SNAPSHOT.jar
+  containerPort: 8080
