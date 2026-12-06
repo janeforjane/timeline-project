@@ -17,11 +17,20 @@
 - [x] /gsd-new-project — PROJECT.md, REQUIREMENTS.md (16 v1), ROADMAP.md (4 фазы), STATE.md
 - [x] /gsd-pause-work — handoff (.planning/.continue-here.md, HANDOFF.json)
 
-## Дальше: Фаза 1 — LLM-слой и ввод решения
-- [ ] /gsd-discuss-phase 1 (или /gsd-plan-phase 1)
-- [ ] реальный LLM-слой в llm/ (OpenAI-совместимый, таймаут, structured output, fallback)
-- [ ] кэш по хэшу (узел + уровень), лимит вызовов на сессию
-- [ ] валидация пустого ввода
+## Сделано: Фаза 1 — LLM-слой и ввод решения (ДЗ#15, hw/15-backend)
+- [x] /gsd-discuss-phase 1 + /gsd-plan-phase 1 (артефакты `.planning/phases/01-llm-sloy-i-vvod-resheniya/`: 01-CONTEXT D-01..D-16, 01-RESEARCH, 3 плана / 6 задач; верификация plan-checker: 0 blocker)
+- [x] реальный LLM-слой в `llm/` (NeuralDeep OpenAI-совместимый, Spring RestClient + таймаут, structured output json_object, парсинг в DTO)
+- [x] fallback на шаблонные ветки (template=true) при недоступности/таймауте/непарсе
+- [x] кэш по хэшу (узел + уровень), лимит вызовов на сессию + GET /v1/limits best-effort
+- [x] валидация пустого ввода (blank → 400) + лимит → 429
+- [x] фронт адаптирован: `fetchBranches(decision, level)` + чтение `consequence`/`template`; e2e на `@MockBean`-заглушке (без сети)
+- [x] `mvn test` (18) и `mvn checkstyle:check` зелёные
+
+## Дальше: Фаза 1 — LLM-слой и ввод решения (выполнена)
+- [x] /gsd-discuss-phase 1 (или /gsd-plan-phase 1)
+- [x] реальный LLM-слой в llm/ (OpenAI-совместимый, таймаут, structured output, fallback)
+- [x] кэш по хэшу (узел + уровень), лимит вызовов на сессию
+- [x] валидация пустого ввода
 
 ## Сделано: Фаза 5 — сборка экрана по DESIGN.md (ДЗ#9, hw/09-ux)
 > Single-page (plain HTML + CSS + vanilla JS), без изменения бэкенда.
