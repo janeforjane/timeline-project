@@ -2,9 +2,7 @@ package ru.janeforjane.timeline.llm;
 
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
-@Component
 @ConfigurationProperties(prefix = "neuraldeep")
 public record LlmProperties(
         String apiKey,
