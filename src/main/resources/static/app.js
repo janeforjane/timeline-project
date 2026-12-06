@@ -66,16 +66,19 @@
     });
 
     /* ---------- LLM (заглушка) ---------- */
-    async function fetchBranches(decision) {
+    async function fetchBranches(decision, level) {
         try {
             const res = await fetch('/api/decision', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ decision }),
+                body: JSON.stringify({ decision, level }),
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
-            return { branches: data.branches || [], template: false };
+            const branches = (data.branches || []).map((b) =>
+                typeof b === 'string' ? b : b.consequence
+            );
+            return { branches, template: data.template || false };
         } catch (err) {
             return { branches: ['Шаблонная ветка A', 'Шаблонная ветка B'], template: true };
         }
@@ -274,7 +277,7 @@
         node.loading = true;
         renderTree();
 
-        const result = await withMinDelay(() => fetchBranches(node.text));
+        const result = await withMinDelay(() => fetchBranches(node.text, node.level));
         node.loading = false;
         result.branches.forEach((text) => {
             const child = makeNode(text, node.level + 1, node);
@@ -335,7 +338,7 @@
             return;
         }
 
-        const result = await runLoading(() => fetchBranches(text));
+        const result = await runLoading(() => fetchBranches(text, 0));
         root = makeNode(text, 0, null);
         addLog(text, root.line);
         result.branches.forEach((childText) => {
