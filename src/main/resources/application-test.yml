@@ -1,0 +1,5 @@
+neuraldeep:
+  api-key: dummy
+  timeout: 1s
+  connect-timeout: 1s
+  session-limit: 50
