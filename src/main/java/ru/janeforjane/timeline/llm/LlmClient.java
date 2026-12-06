@@ -1,9 +1,11 @@
 package ru.janeforjane.timeline.llm;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
@@ -79,8 +81,44 @@ public class LlmClient {
         }
     }
 
+    public OptionalInt getRemainingQuota() {
+        try {
+            String body =
+                    restClient
+                            .get()
+                            .uri("/limits")
+                            .header("Authorization", "Bearer " + properties.apiKey())
+                            .retrieve()
+                            .body(String.class);
+            return parseRemainingQuota(body);
+        } catch (Exception e) {
+            log.warn("Не удалось получить квоту LLM: {}", e.getMessage());
+            return OptionalInt.empty();
+        }
+    }
+
     SimpleClientHttpRequestFactory requestFactory() {
         return requestFactory;
+    }
+
+    private OptionalInt parseRemainingQuota(String body) {
+        try {
+            JsonNode root = objectMapper.readTree(body);
+            for (String key :
+                    List.of(
+                            "remaining",
+                            "remaining_requests",
+                            "requests_remaining",
+                            "quota_remaining")) {
+                JsonNode node = root.get(key);
+                if (node != null && node.isInt()) {
+                    return OptionalInt.of(node.intValue());
+                }
+            }
+            return OptionalInt.empty();
+        } catch (Exception e) {
+            return OptionalInt.empty();
+        }
     }
 
     private String buildChatRequest(String decision, int level) {
