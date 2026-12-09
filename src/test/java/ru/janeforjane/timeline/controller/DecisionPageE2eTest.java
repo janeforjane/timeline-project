@@ -14,12 +14,14 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 import ru.janeforjane.timeline.controller.dto.Branch;
 import ru.janeforjane.timeline.llm.LlmClient;
+import ru.janeforjane.timeline.security.JwtService;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -28,6 +30,8 @@ class DecisionPageE2eTest {
     @LocalServerPort private int port;
 
     @MockBean private LlmClient llmClient;
+
+    @Autowired private JwtService jwtService;
 
     private static Playwright playwright;
     private static Browser browser;
@@ -55,7 +59,9 @@ class DecisionPageE2eTest {
 
     @Test
     void should_render_tree_when_decision_submitted() throws Exception {
+        String token = jwtService.generateToken(1L);
         try (BrowserContext context = browser.newContext()) {
+            context.addInitScript("localStorage.setItem('timeline_token', '" + token + "')");
             Page page = context.newPage();
             page.navigate("http://localhost:" + port + "/");
 
@@ -76,7 +82,9 @@ class DecisionPageE2eTest {
 
     @Test
     void should_add_branches_when_node_clicked() throws Exception {
+        String token = jwtService.generateToken(1L);
         try (BrowserContext context = browser.newContext()) {
+            context.addInitScript("localStorage.setItem('timeline_token', '" + token + "')");
             Page page = context.newPage();
             page.navigate("http://localhost:" + port + "/");
 

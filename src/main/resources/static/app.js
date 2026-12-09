@@ -68,9 +68,12 @@
     /* ---------- LLM (заглушка) ---------- */
     async function fetchBranches(decision, level) {
         try {
+            const headers = { 'Content-Type': 'application/json' };
+            const token = localStorage.getItem('timeline_token');
+            if (token) headers['Authorization'] = 'Bearer ' + token;
             const res = await fetch('/api/decision', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers,
                 body: JSON.stringify({ decision, level }),
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);
