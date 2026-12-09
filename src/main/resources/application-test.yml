@@ -1,3 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/timeline_test
+    username: timeline
+    password: timeline
+  flyway:
+    enabled: true
+
+jwt:
+  secret: test-secret-key-1234567890-0123456789-abcdef
+  expiry: 1h
+
 neuraldeep:
   api-key: dummy
   timeout: 1s

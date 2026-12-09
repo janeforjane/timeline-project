@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: timeline-postgres
+    environment:
+      POSTGRES_DB: timeline
+      POSTGRES_USER: timeline
+      POSTGRES_PASSWORD: timeline
+    ports:
+      - "5432:5432"
+    volumes:
+      - timeline_pgdata:/var/lib/postgresql/data
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  timeline_pgdata:
