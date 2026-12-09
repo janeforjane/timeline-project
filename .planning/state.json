@@ -1,0 +1,33 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": null,
+  "phases": [
+    {
+      "number": "1",
+      "name": "LLM-слой и ввод решения",
+      "status": "in_progress"
+    },
+    {
+      "number": "2",
+      "name": "Дерево последствий",
+      "status": "in_progress"
+    },
+    {
+      "number": "3",
+      "name": "Персистентность",
+      "status": "pending"
+    },
+    {
+      "number": "4",
+      "name": "Карта линии и история",
+      "status": "pending"
+    }
+  ],
+  "next": {
+    "command": "/gsd-resume-work",
+    "label": "Resume work",
+    "reason": "Work is paused — pick up where you left off"
+  },
+  "updated_at": "2026-12-06T16:22:52.207Z"
+}
