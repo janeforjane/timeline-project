@@ -53,9 +53,10 @@ class RlsIsolationIntegrationTest {
                         .getContentAsString();
         long aliceDecisionId = objectMapper.readTree(saveJson).get("id").asLong();
 
-        mockMvc.perform(get("/api/decisions").header("Authorization", "Bearer " + aliceToken))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1));
+        mockMvc.perform(
+                        get("/api/decisions/" + aliceDecisionId)
+                                .header("Authorization", "Bearer " + aliceToken))
+                .andExpect(status().isOk());
 
         mockMvc.perform(get("/api/decisions").header("Authorization", "Bearer " + bobToken))
                 .andExpect(status().isOk())

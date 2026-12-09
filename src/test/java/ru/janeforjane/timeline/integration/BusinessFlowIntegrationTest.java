@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.OptionalInt;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,7 +51,7 @@ class BusinessFlowIntegrationTest {
 
     @Test
     void should_register_login_calculate_save_and_reopen_when_full_flow() throws Exception {
-        String login = "flow_user";
+        String login = "flow_" + UUID.randomUUID().toString().substring(0, 8);
         register(login, "password");
         String token = login(login, "password");
 
