@@ -19,6 +19,7 @@
 - Дерево адаптивное: на `max-width: 720px` — вертикальная ориентация (`vertical = matchMedia(...).matches` в `renderTree`/`drawEdge`; в vertical x=слоты×rowGap, y=уровни×colGap; SVG-локоть `M p.x y1 V my H c.x V y2` с отступом `--node-height/2`). Перерисовка при переключении брейкпоинта через `matchMedia(...).addEventListener('change', ...)`. Маскот на мобайле скрыт (`display:none` для `.mascot`/`.mascot-blink`). Проверено Playwright-пробой: desktop root→child по горизонтали, mobile/resize root→child по вертикали (RESIZED == MOBILE).
 - ДЗ#12 (hw/12-mvp): health-эндпоинт для Amvera — `HealthController` `GET /api/health` → 200 `{"status":"UP"}` (Map, без БД/LLM/авторизации) + юнит-тест `HealthControllerTest` (`@WebMvcTest` + MockMvc).
 - ДЗ#15 (hw/15-backend), Фаза 1 — реальный LLM-слой: `LlmClient` на Spring `RestClient` (синхронный, `SimpleClientHttpRequestFactory` с read/connect таймаутами) к NeuralDeep (`https://api.neuraldeep.ru/v1`, модель `qwen3.6-35b-a3b`, `response_format json_object`). Двухэтапный парсинг structured output: envelope `ChatCompletionResponse` → `choices[0].message.content` → `LlmBranchesResponse` (`@JsonProperty` для `next_dilemma`/`final_summary`). Контракт ответа: `{branches:[{consequence,next_dilemma?}], template}`; `DecisionRequest(decision, level)`. Fallback на шаблонные ветки (`template=true`) при `LlmUnavailableException`. Кэш `ConcurrentHashMap<CacheKey(node,level)>` + лимит `AtomicInteger` (sessionLimit) + `getRemainingQuota()` best-effort — всё в `service/`, не в `llm/`. Валидация blank→400, лимит→429. Фронт `fetchBranches(decision, level)` мапит `consequence`. Тесты: 18 (DecisionControllerTest 4, LlmClientTest 4, DecisionServiceTest 7, HealthControllerTest 1, e2e 2 на `@MockBean`-заглушке). `mvn test` + `mvn checkstyle:check` + `mvn spotless:check` зелёные.
+- ДЗ#15 (hw/15-backend), Фаза 3 — персистентность + auth/RLS: PostgreSQL 16 (docker-compose `timeline` + `timeline_test`), Flyway V1-V4 (users/decision/node/edge + seed alice/bob + RLS-политики + роль `app`). JWT HS256 (jjwt 0.12.6 + Spring Security): register/login + `JwtFilter` (Bearer → user_id). RLS через `SET LOCAL ROLE app` + `SET LOCAL app.user_id` в транзакции (`ConnectionCallback`) — приложение подключается суперпользователем `timeline`, но перед запросами переключается на непривилегированную роль `app`, чтобы RLS применялась. CRUD `/api/decisions` (Spring Data JDBC). Тесты 24 (auth 3, persistence через business-flow + RLS-изоляцию, e2e). `mvn test`/`checkstyle`/`spotless` зелёные.
 
 ## Решения
 - Спринг 3.3.5 как стабильная ветка 3.x; компиляция под Java 17 (`java.version=17`), в среде установлен JDK 21 — работает через `release`.
@@ -70,3 +71,13 @@
     Фикс: убрать `@Component`, добавить `@ConfigurationPropertiesScan` на `TimelineApplication`
     (конструкторный биндинг record). `SimpleClientHttpRequestFactory` НЕ имеет геттеров таймаутов —
     для проверки «таймаут > 0» читать приватные поля `readTimeout`/`connectTimeout` (int мс) через reflection.
+- RLS не срабатывает, если приложение подключается суперпользователем (postgres-образ создаёт
+    POSTGRES_USER как bootstrap-superuser → обходит RLS даже с `FORCE ROW LEVEL SECURITY`; демотировать
+    bootstrap-юзер нельзя — «permission denied to alter role ... bootstrap user must have SUPERUSER»).
+    Фикс: непривилегированная роль `app` (миграция V4: `CREATE ROLE app NOLOGIN` + GRANT) и
+    `SET LOCAL ROLE app` + `SET LOCAL app.user_id` в транзакции перед запросом.
+- `current_setting('app.user_id')` без `missing_ok` бросает «unrecognized configuration parameter»,
+    когда GUC не установлен — в RLS-политике использовать `current_setting('app.user_id', true)` (fail-closed).
+- Testcontainers против Docker 29: «client version 1.32 is too old. Minimum supported API version is 1.44» —
+    testcontainers 1.19/1.20 слал старый API. Фикс (по решению пользователя): отказаться от Testcontainers,
+    подключаться к локальному PG из docker-compose (отдельная тест-база `timeline_test`).

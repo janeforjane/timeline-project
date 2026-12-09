@@ -65,3 +65,11 @@
 - [x] `GET /api/health` → 200 OK, тело `{"status":"UP"}` (`HealthController`, без БД/LLM/авторизации)
 - [x] юнит-тест `HealthControllerTest` (`@WebMvcTest` + MockMvc)
 - [x] `mvn test` и `mvn checkstyle:check` зелёные
+
+## Сделано: Фаза 3 — Персистентность и авторизация (RLS) (ДЗ#15, hw/15-backend)
+- [x] PostgreSQL 16 (docker-compose, база `timeline` + тестовая `timeline_test`) + Flyway-миграции V1-V4 (users/decision/node/edge + seed 2 юзеров + RLS-политики + роль `app`)
+- [x] JWT HS256 (jjwt 0.12.6 + Spring Security): `POST /api/register` (BCrypt) и `POST /api/login` → JWT; `JwtFilter` (Bearer → user_id → SecurityContext)
+- [x] Row-level security: политики на decision/node/edge по `current_setting('app.user_id', true)`; проброс через `SET LOCAL ROLE app` + `SET LOCAL app.user_id` в транзакции (суперпользователь обходит RLS)
+- [x] CRUD: `POST /api/decisions` (атомарно дерево + primary-путь), `GET /api/decisions`, `GET /api/decisions/{id}` (Spring Data JDBC)
+- [x] фронт: `fetchBranches` шлёт JWT из `localStorage.timeline_token`
+- [x] тесты 24: business-сценарий (register→login→calc→save→reopen) + негативные RLS (юзер B не видит решения A); `mvn test`/`mvn checkstyle:check`/`mvn spotless:check` зелёные

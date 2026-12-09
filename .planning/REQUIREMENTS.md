@@ -42,6 +42,11 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **PERS-01**: Данные хранятся в PostgreSQL (таблицы `decision`, `node`, `edge`)
 - [ ] **PERS-02**: Дерево и карта восстанавливаются из БД после перезагрузки
 
+### Auth
+
+- [ ] **AUTH-01**: Регистрация и вход через JWT (HS256, stateless, секрет в env, короткий expiry)
+- [ ] **AUTH-02**: RLS — каждый пользователь видит только свои решения (PostgreSQL row-level security)
+
 ## v2 Requirements
 
 Deferred to future release. Tracked but not in current roadmap.
@@ -63,7 +68,6 @@ Explicitly excluded. Documented to prevent scope creep.
 | WebSocket / реальное время | Это инструмент, а не игра |
 | React / тяжёлый фронтенд | Достаточно минимального JS / Thymeleaf-HTML |
 | Docker | Не обязателен — деплой как fat jar |
-| Авторизация / многопользовательность | Single-user локальный инструмент |
 
 ## Traceability
 
@@ -84,16 +88,18 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GRPH-03 | Phase 2 | Pending |
 | PERS-01 | Phase 3 | Pending |
 | PERS-02 | Phase 3 | Pending |
+| AUTH-01 | Phase 3 | Pending |
+| AUTH-02 | Phase 3 | Pending |
 | MAP-01 | Phase 4 | Pending |
 | MAP-02 | Phase 4 | Pending |
 | HIST-01 | Phase 4 | Pending |
 | HIST-02 | Phase 4 | Pending |
 
 **Coverage:**
-- v1 requirements: 16 total
-- Mapped to phases: 16
+- v1 requirements: 18 total
+- Mapped to phases: 18
 - Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-11-25*
-*Last updated: 2026-11-25 after roadmap creation*
+*Last updated: 2026-12-09 — добавлены AUTH-01/AUTH-02 (Фаза 3)*
