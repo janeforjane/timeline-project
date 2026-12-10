@@ -60,7 +60,7 @@ mvn spring-boot:run    # http://localhost:8080
 - Бэкенд — заглушка (`DecisionService` → `LlmClient`), `POST /api/decision → {branches}`.
 - Проверка: `mvn test` (unit + e2e Playwright) и `mvn checkstyle:check` зелёные.
 
-## Текущее состояние: Модуль 4 — MVP и деплой (ДЗ#12)
+## Модуль 4 — MVP и деплой (ДЗ#12)
 
 Приложение задеплоено на Amvera (российский PaaS для JVM):
 
@@ -69,3 +69,16 @@ mvn spring-boot:run    # http://localhost:8080
 
 Деплой — `git push amvera master` (Amvera собирает Maven и запускает `java -jar`).
 Конфиг — `amvera.yml`; статика раздаётся из JAR; секреты — во вкладке «Переменные» Amvera.
+
+
+## Текущее состояние: Модуль 5 — Backend (ДЗ#15)
+
+Добавлен backend: PostgreSQL (Docker) + Flyway-миграции, JWT-авторизация (регистрация/вход),
+row-level security (RLS), CRUD `/api/decisions` (сохранить/история/открыть), реальный LLM (NeuralDeep),
+фронт (вход/сохранить/история), агент подключён к БД через Postgres MCP.
+
+Запуск:
+```bash
+docker compose up -d
+mvn spring-boot:run -Dspring-boot.run.profiles=local
+```

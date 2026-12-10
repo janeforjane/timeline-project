@@ -312,3 +312,49 @@ mvn checkstyle:check # зелёные.
 
 - **https://timeline-janeforjane.msk1.amvera.tech/** → экран Ready?
 - `https://timeline-janeforjane.msk1.amvera.tech/api/health` → `{"status":"UP"}`
+
+---
+
+# ДЗ#15 — Backend: БД, auth/RLS, API, AI-фича
+
+## Что сделано
+
+1. **Схема данных** — 4 таблицы (`users`, `decision`, `node`, `edge`) + RLS; описана в `.planning/codebase/ARCHITECTURE.md`.
+2. **PostgreSQL (Docker) + Flyway** — `docker-compose.yml` + миграции V1–V4 (схема, seed 2 юзеров, RLS, роль `app`).
+3. **Auth + RLS** — JWT (HS256, stateless) + регистрация/вход; RLS-политики по `user_id` (fail-closed); негативный тест «B не видит A».
+4. **CRUD API (TDD)** — `POST/GET /api/decisions` + бизнес-сценарий «регистрация → вход → расчёт → сохранить → переоткрыть».
+5. **Фронт на живых данных** — экраны входа/регистрации, кнопка «Сохранить», «История»; реальный LLM (NeuralDeep).
+6. **MCP** — агент подключён к БД через Postgres MCP (инспекция схемы/RLS).
+
+## Ключевые решения
+
+- **Auth**: JWT token-based (stateless) — без сессий/кук; пароль BCrypt, секрет в env.
+- **RLS**: `FORCE ROW LEVEL SECURITY` + непривилегированная роль `app` (владелец-суперпользователь обходит RLS — обойдено).
+- **LLM**: NeuralDeep (российский OpenAI-совместимый), `qwen3.6-35b-a3b`, structured output.
+- **GSD**: пройден цикл discuss → plan → execute для Фаз 1 и 3 (артефакты в `.planning/phases/`).
+
+## Скриншоты
+
+Скрины этого ДЗ — `docs/screenshots/hw15/`.
+
+Вход\регистрация вынесен на первую страницу:
+
+![scenario-1.png](screenshots/hw15/scenario-1.png)
+
+На экране ветвления добавлена возможность сохранить сценарий, посмотреть историю.
+Ветки реально генерируют варианты (если есть доступ к провайдеру)
+
+![scenario-2.png](screenshots/hw15/scenario-2.png)
+
+Экран истории генераций пользователя
+
+![scenario-3.png](screenshots/hw15/scenario-3.png)
+
+## Как запустить и проверить
+
+```bash
+docker compose up -d                                   # PostgreSQL 16 (timeline + timeline_test)
+mvn spring-boot:run -Dspring-boot.run.profiles=local   # http://localhost:8080
+```
+Флоу: вход (alice/password1) → ввод решения → дерево → «Сохранить расчёт» → «История».
+Проверки: mvn test (25 зелёных), mvn checkstyle:check, mvn spotless:check.
