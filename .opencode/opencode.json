@@ -48,6 +48,17 @@
         "--no-prompts"
       ],
       "enabled": true
+    },
+    "postgres": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@henkey/postgres-mcp-server",
+        "--connection-string",
+        "postgresql://timeline:timeline@localhost:5432/timeline"
+      ],
+      "enabled": true
     }
   }
 }
