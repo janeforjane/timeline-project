@@ -58,6 +58,17 @@ class DecisionPageE2eTest {
     }
 
     @Test
+    void should_show_auth_screen_when_no_token() throws Exception {
+        try (BrowserContext context = browser.newContext()) {
+            Page page = context.newPage();
+            page.navigate("http://localhost:" + port + "/");
+
+            page.waitForFunction(
+                    "() => !document.querySelector('#screen-auth').classList.contains('hidden')");
+        }
+    }
+
+    @Test
     void should_render_tree_when_decision_submitted() throws Exception {
         String token = jwtService.generateToken(1L);
         try (BrowserContext context = browser.newContext()) {

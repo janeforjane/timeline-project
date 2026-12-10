@@ -192,6 +192,50 @@ body {
     box-shadow: 0 0 16px rgba(226, 125, 31, 0.5);
 }
 
+/* ---------- экран входа/регистрации ---------- */
+.auth-toggle {
+    display: flex;
+    gap: 8px;
+}
+
+.auth-tab {
+    padding: 8px 18px;
+    border: 1px solid var(--color-frame);
+    background: transparent;
+    color: var(--color-frame);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.auth-tab.active {
+    color: var(--color-gold);
+    border-color: var(--color-gold);
+    background: rgba(226, 125, 31, 0.1);
+    text-shadow: 0 0 8px rgba(226, 125, 31, 0.5);
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: min(420px, 90vw);
+}
+
+.auth-form .terminal {
+    width: 100%;
+}
+
+.auth-error {
+    color: var(--color-frame);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    min-height: 18px;
+}
+
 /* ---------- экран загрузки ---------- */
 .screen-loading {
     display: flex;
@@ -433,6 +477,70 @@ body {
 
 .log td {
     color: var(--color-ink);
+}
+
+/* ---------- действия на экране ветвления ---------- */
+.branch-actions {
+    position: absolute;
+    top: 40px;
+    right: 18px;
+    z-index: 7;
+    display: flex;
+    gap: 8px;
+}
+
+.branch-actions .btn {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.save-status {
+    position: absolute;
+    top: 82px;
+    right: 18px;
+    z-index: 7;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+}
+
+.save-status.ok {
+    color: var(--color-branch);
+}
+
+.save-status.error {
+    color: var(--color-frame);
+}
+
+/* ---------- экран истории ---------- */
+.screen-history .frame {
+    display: flex;
+    flex-direction: column;
+    padding: 48px 24px 20px;
+}
+
+.history-wrap {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    border: 1px solid rgba(238, 152, 53, 0.3);
+    margin-top: 8px;
+}
+
+.history-table tbody tr {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.history-table tbody tr:hover {
+    background: rgba(226, 125, 31, 0.08);
+}
+
+.history-empty {
+    padding: 18px;
+    color: var(--color-frame);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-align: center;
 }
 
 /* ---------- кнопка возврата и маскот ---------- */

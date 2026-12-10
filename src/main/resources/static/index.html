@@ -11,6 +11,31 @@
 </head>
 <body>
 
+    <section id="screen-auth" class="screen screen-auth hidden" aria-label="Вход">
+        <div class="frame frame-center">
+            <h1 class="title">timeline</h1>
+            <p class="subtitle">Войди или зарегистрируйся, чтобы строить карту временной линии.</p>
+            <div class="auth-toggle" role="tablist">
+                <button id="tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">вход</button>
+                <button id="tab-register" class="auth-tab" type="button" role="tab" aria-selected="false">регистрация</button>
+            </div>
+            <form id="auth-form" class="auth-form" novalidate>
+                <div class="terminal">
+                    <span class="prompt">&gt;</span>
+                    <input id="auth-login" type="text" autocomplete="username" spellcheck="false"
+                           placeholder="login" aria-label="Логин">
+                </div>
+                <div class="terminal">
+                    <span class="prompt">&gt;</span>
+                    <input id="auth-password" type="password" autocomplete="current-password"
+                           placeholder="password" aria-label="Пароль">
+                </div>
+                <button id="auth-submit" class="btn" type="submit">войти</button>
+            </form>
+            <p id="auth-error" class="auth-error hidden" role="alert"></p>
+        </div>
+    </section>
+
     <section id="screen-ready" class="screen screen-ready" aria-label="Стартовый экран">
         <p class="ready-text">ready?<span class="cursor">▌</span></p>
         <p class="ready-hint">press ENTER</p>
@@ -43,6 +68,12 @@
             <div class="hud hud-right">
                 <div class="hud-item">ip: <span id="hud-ip">10.9.20.16</span></div>
             </div>
+            <div class="branch-actions">
+                <button id="save-btn" class="btn" type="button">Сохранить расчёт</button>
+                <button id="history-btn" class="btn" type="button">История</button>
+                <button id="logout-btn" class="btn" type="button">выход</button>
+            </div>
+            <p id="save-status" class="save-status hidden" role="status" aria-live="polite"></p>
             <p id="note" class="note hidden" role="status">LLM недоступна — показаны шаблонные ветки</p>
             <h1 class="title title-branch">timeline</h1>
             <div class="tree-viewport">
@@ -62,6 +93,24 @@
                 <pre id="mascot" class="mascot"></pre>
                 <pre id="mascot-blink" class="mascot mascot-blink"></pre>
             </div>
+        </div>
+    </section>
+
+    <section id="screen-history" class="screen screen-history hidden" aria-label="История">
+        <div class="frame">
+            <div class="hud hud-left">
+                <div class="hud-item">history</div>
+            </div>
+            <h1 class="title title-branch">timeline</h1>
+            <div class="history-wrap">
+                <table class="log history-table">
+                    <thead>
+                        <tr><th>title</th><th>created_at</th></tr>
+                    </thead>
+                    <tbody id="history-body"></tbody>
+                </table>
+            </div>
+            <button id="history-back-btn" class="btn btn-back" type="button">назад к ветвлению</button>
         </div>
     </section>
 
