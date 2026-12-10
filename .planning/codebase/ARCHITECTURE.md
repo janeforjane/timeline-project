@@ -87,6 +87,68 @@ last_mapped_at: 2026-11-24
 - Location: `src/main/java/ru/janeforjane/timeline/repository/` (not created yet).
 - Note: no datasource/ORM dependency present in `pom.xml` yet.
 
+## Схема данных (PostgreSQL)
+
+> Источник: `src/main/resources/db/migration/V1__schema.sql` … `V4__app_role.sql` (Flyway), `.planning/phases/03-persist-i-auth/03-CONTEXT.md` D-01/D-07. Добавлено в Фазе 3.
+
+### Таблицы
+
+**`users`** — пользователи
+
+| column | type | constraints |
+|--------|------|-------------|
+| id | BIGSERIAL | PK |
+| login | VARCHAR(255) | NOT NULL, UNIQUE |
+| password_hash | VARCHAR(255) | NOT NULL (BCrypt) |
+
+**`decision`** — корень линии (одно решение пользователя)
+
+| column | type | constraints |
+|--------|------|-------------|
+| id | BIGSERIAL | PK |
+| user_id | BIGINT | NOT NULL, FK → users.id |
+| title | VARCHAR(255) | NOT NULL |
+| created_at | TIMESTAMPTZ | NOT NULL DEFAULT now() |
+
+**`node`** — узел дерева
+
+| column | type | constraints |
+|--------|------|-------------|
+| id | BIGSERIAL | PK |
+| decision_id | BIGINT | NOT NULL, FK → decision.id |
+| parent_id | BIGINT | FK → node.id (NULL = корень) |
+| level | INT | NOT NULL |
+| text | VARCHAR | NOT NULL |
+| is_final | BOOLEAN | NOT NULL DEFAULT FALSE |
+| final_summary | VARCHAR | NULL |
+
+**`edge`** — ребро + primary-путь («священная линия»)
+
+| column | type | constraints |
+|--------|------|-------------|
+| id | BIGSERIAL | PK |
+| decision_id | BIGINT | NOT NULL, FK → decision.id |
+| parent_node_id | BIGINT | NOT NULL, FK → node.id |
+| child_node_id | BIGINT | NOT NULL, FK → node.id |
+| is_primary | BOOLEAN | NOT NULL DEFAULT FALSE |
+
+Индексы: `idx_decision_user` (decision.user_id), `idx_node_decision` (node.decision_id), `idx_edge_decision` (edge.decision_id).
+
+### Внешние ключи
+
+- `decision.user_id → users.id`
+- `node.decision_id → decision.id`, `node.parent_id → node.id`
+- `edge.decision_id → decision.id`, `edge.parent_node_id → node.id`, `edge.child_node_id → node.id`
+
+### Row-level security (V3, V4)
+
+- `ENABLE + FORCE ROW LEVEL SECURITY` на `decision`, `node`, `edge` (иначе владелец-суперпользователь обходит RLS). `users` — без RLS (для register/login).
+- Политики (`USING` + `WITH CHECK`, fail-closed через `current_setting('app.user_id', true)`):
+  - `decision_isolation`: `user_id = current_setting('app.user_id', true)::bigint`
+  - `node_isolation`: `decision_id IN (SELECT id FROM decision WHERE user_id = current_setting('app.user_id', true)::bigint)`
+  - `edge_isolation`: `decision_id IN (SELECT id FROM decision WHERE user_id = current_setting('app.user_id', true)::bigint)`
+- Непривилегированная роль `app` (`V4`, `NOLOGIN` + `GRANT SELECT, INSERT, UPDATE, DELETE` на таблицы + `USAGE` на sequences). Приложение подключается как `timeline` (владелец схемы, суперпользователь), но в транзакции перед запросом выполняет `SET LOCAL ROLE app` + `SET LOCAL app.user_id = '<id>'` (`DecisionPersistenceService.applyRlsContext`).
+
 ## Data Flow
 
 ### Primary Request Path
