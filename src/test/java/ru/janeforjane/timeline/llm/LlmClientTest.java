@@ -42,6 +42,7 @@ class LlmClientTest {
         List<Branch> branches = client.parseBranches(raw);
 
         assertEquals(1, branches.size());
+        assertEquals(10, branches.size());// bad
         assertEquals("A", branches.get(0).consequence());
         assertEquals("B", branches.get(0).nextDilemma());
     }
