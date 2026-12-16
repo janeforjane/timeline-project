@@ -10,6 +10,7 @@ import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -107,6 +108,93 @@ class DecisionPageE2eTest {
             page.click("#tree .node.clickable");
 
             page.waitForFunction("() => document.querySelectorAll('#tree .node').length >= 5");
+        }
+    }
+
+    @Test
+    void should_complete_happy_path_when_registered_user() throws Exception {
+        String login = "e2e_" + UUID.randomUUID().toString().substring(0, 8);
+        try (BrowserContext context = browser.newContext()) {
+            Page page = context.newPage();
+            page.navigate("http://localhost:" + port + "/");
+
+            page.waitForFunction(
+                    "() => !document.querySelector('#screen-auth').classList.contains('hidden')");
+            page.click("#tab-register");
+            page.fill("#auth-login", login);
+            page.fill("#auth-password", "password");
+            page.click("#auth-submit");
+
+            page.waitForFunction(
+                    "() => !document.querySelector('#screen-ready').classList.contains('hidden')");
+            page.keyboard().press("Enter");
+            page.fill("#decision", "Переехать в другой город");
+            page.click("#create-btn");
+
+            page.waitForSelector("#tree .node");
+            page.waitForFunction("() => document.querySelectorAll('#tree .node').length >= 3");
+
+            page.waitForSelector("#tree .node.clickable");
+            page.click("#tree .node.clickable");
+            page.waitForFunction("() => document.querySelectorAll('#tree .node').length >= 5");
+
+            page.click("#save-btn");
+            page.waitForFunction(
+                    "() => { const el = document.querySelector('#save-status');"
+                            + " return el && !el.classList.contains('hidden')"
+                            + " && el.textContent.includes('сохранено'); }");
+
+            page.click("#history-btn");
+            page.waitForSelector("#history-body tr[role='button']");
+            assertTrue(
+                    page.textContent("#history-body").contains("Переехать в другой город"),
+                    "Ожидали сохранённое решение в истории");
+
+            page.click("#history-body tr[role='button']");
+            page.waitForSelector("#tree .node");
+            assertTrue(
+                    page.textContent("#tree").contains("Переехать в другой город"),
+                    "Ожидали переоткрытое дерево с корневым решением");
+        }
+    }
+
+    @Test
+    void should_show_error_when_wrong_password() throws Exception {
+        try (BrowserContext context = browser.newContext()) {
+            Page page = context.newPage();
+            page.navigate("http://localhost:" + port + "/");
+
+            page.waitForFunction(
+                    "() => !document.querySelector('#screen-auth').classList.contains('hidden')");
+            page.fill("#auth-login", "alice");
+            page.fill("#auth-password", "wrong-password");
+            page.click("#auth-submit");
+
+            page.waitForFunction(
+                    "() => !document.querySelector('#auth-error').classList.contains('hidden')");
+            assertTrue(
+                    page.textContent("#auth-error").contains("неверный логин или пароль"),
+                    "Ожидали сообщение об ошибке входа");
+        }
+    }
+
+    @Test
+    void should_show_message_when_decision_input_empty() throws Exception {
+        String token = jwtService.generateToken(1L);
+        try (BrowserContext context = browser.newContext()) {
+            context.addInitScript("localStorage.setItem('timeline_token', '" + token + "')");
+            Page page = context.newPage();
+            page.navigate("http://localhost:" + port + "/");
+
+            page.keyboard().press("Enter");
+            page.fill("#decision", "");
+            page.click("#create-btn");
+
+            page.waitForFunction(
+                    "() => !document.querySelector('#input-error').classList.contains('hidden')");
+            assertTrue(
+                    page.textContent("#input-error").contains("не может быть пустым"),
+                    "Ожидали сообщение о пустом вводе");
         }
     }
 }
