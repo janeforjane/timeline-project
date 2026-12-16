@@ -73,3 +73,13 @@
 - [x] CRUD: `POST /api/decisions` (атомарно дерево + primary-путь), `GET /api/decisions`, `GET /api/decisions/{id}` (Spring Data JDBC)
 - [x] фронт: `fetchBranches` шлёт JWT из `localStorage.timeline_token`
 - [x] тесты 24: business-сценарий (register→login→calc→save→reopen) + негативные RLS (юзер B не видит решения A); `mvn test`/`mvn checkstyle:check`/`mvn spotless:check` зелёные
+
+## Сделано: ДЗ#18 — error paths + e2e (hw/18-deploy, пункты 3+4)
+- [x] JwtFilter: unit-тесты (валидный/невалидный/истёкший/пустой токен) + интеграция 401 (invalid/expired/missing)
+- [x] SecurityConfig: `authenticationEntryPoint` → 401 (было 403 — реальный баг, ломал ре-аут фронта по `status===401`)
+- [x] GET /api/decisions/{id}: несуществующий id → 404
+- [x] граница уровня: LlmClientTest — final_summary (level 3) vs next_dilemma (level <3)
+- [x] e2e (3 сценария): happy path (регистрация→дерево→клик→сохранить→история→переоткрыть), ошибка входа (неверный пароль), пустой ввод
+- [x] фронт: сообщение при пустом вводе решения (`#input-error`)
+- [x] чинка ложной проверки в LlmClientTest (наследие коммита «bad test attempt»)
+- [x] `mvn test` (37) / `mvn checkstyle:check` / `mvn spotless:check` зелёные
