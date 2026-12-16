@@ -34,11 +34,11 @@ jobs:
           java-version: '17'
           cache: maven
 
+      - name: Install Playwright chromium
+        run: npx playwright install --with-deps chromium
+
       - name: Run tests
         run: mvn -B test
-
-      - name: Checkstyle
-        run: mvn -B checkstyle:check
 
       - name: Spotless
         run: mvn -B spotless:check

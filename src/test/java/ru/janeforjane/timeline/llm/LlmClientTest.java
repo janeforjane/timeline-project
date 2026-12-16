@@ -1,6 +1,7 @@
 package ru.janeforjane.timeline.llm;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -44,6 +45,21 @@ class LlmClientTest {
         assertEquals(1, branches.size());
         assertEquals("A", branches.get(0).consequence());
         assertEquals("B", branches.get(0).nextDilemma());
+    }
+
+    @Test
+    void should_parse_final_summary_when_level_three_branch() throws Exception {
+        LlmClient client = client();
+        String raw =
+                envelope(
+                        "{\"branches\":[{\"consequence\":\"Итог\",\"final_summary\":\"Финальный итог\"}]}");
+
+        List<Branch> branches = client.parseBranches(raw);
+
+        assertEquals(1, branches.size());
+        assertEquals("Итог", branches.get(0).consequence());
+        assertEquals("Финальный итог", branches.get(0).finalSummary());
+        assertNull(branches.get(0).nextDilemma());
     }
 
     @Test

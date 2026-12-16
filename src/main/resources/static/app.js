@@ -446,14 +446,27 @@
     $('#decision').addEventListener('keydown', (event) => {
         if (event.key === 'Enter') createRoot();
     });
+    $('#decision').addEventListener('input', hideInputError);
+
+    function showInputError(message) {
+        const el = $('#input-error');
+        el.textContent = message;
+        el.classList.remove('hidden');
+    }
+
+    function hideInputError() {
+        $('#input-error').classList.add('hidden');
+    }
 
     async function createRoot() {
         const input = $('#decision');
         const text = input.value.trim();
         if (!text) {
             input.focus();
+            showInputError('введи решение — поле не может быть пустым');
             return;
         }
+        hideInputError();
 
         let result;
         try {
