@@ -83,3 +83,10 @@
 - [x] фронт: сообщение при пустом вводе решения (`#input-error`)
 - [x] чинка ложной проверки в LlmClientTest (наследие коммита «bad test attempt»)
 - [x] `mvn test` (37) / `mvn checkstyle:check` / `mvn spotless:check` зелёные
+
+## Сделано: ДЗ#18 — security-фиксы (hw/18-deploy, по docs/security-audit-report.md)
+- [x] A02: `JwtService` — `.signWith(key, Jwts.SIG.HS256)` (алгоритм закреплён явно) + тест `JwtServiceTest` (header alg=HS256)
+- [x] A05: `SecurityConfig` — `http.headers(contentTypeOptions + frameOptions deny)` + `SecurityHeadersIntegrationTest` (2 заголовка)
+- [x] A01: `DecisionPersistenceService` — прикладная проверка владельца в `load()`/`list()` (`findByIdAndUserId` / `findAllByUserIdOrderByCreatedAtDesc`), чужой id → 404 + `DecisionPersistenceServiceTest` (3)
+- [x] A07 не трогали — принят как риск
+- [x] `mvn test` (43) / `mvn checkstyle:check` / `mvn spotless:check` зелёные; коммиты по задачам, не пушили
