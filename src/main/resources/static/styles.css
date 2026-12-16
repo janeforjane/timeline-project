@@ -236,6 +236,13 @@ body {
     min-height: 18px;
 }
 
+.input-error {
+    color: var(--color-frame);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    min-height: 18px;
+}
+
 /* ---------- экран загрузки ---------- */
 .screen-loading {
     display: flex;
