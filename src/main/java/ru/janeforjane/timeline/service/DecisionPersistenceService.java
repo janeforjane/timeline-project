@@ -84,18 +84,20 @@ public class DecisionPersistenceService {
 
     @Transactional(readOnly = true)
     public List<DecisionSummaryDto> list() {
-        applyRlsContext(requireUserId());
-        return decisionRepository.findAllByOrderByCreatedAtDesc().stream()
+        Long userId = requireUserId();
+        applyRlsContext(userId);
+        return decisionRepository.findAllByUserIdOrderByCreatedAtDesc(userId).stream()
                 .map(d -> new DecisionSummaryDto(d.getId(), d.getTitle(), d.getCreatedAt()))
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public DecisionDetailDto load(Long id) {
-        applyRlsContext(requireUserId());
+        Long userId = requireUserId();
+        applyRlsContext(userId);
         Decision decision =
                 decisionRepository
-                        .findById(id)
+                        .findByIdAndUserId(id, userId)
                         .orElseThrow(
                                 () ->
                                         new ResponseStatusException(
