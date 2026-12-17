@@ -358,3 +358,37 @@ mvn spring-boot:run -Dspring-boot.run.profiles=local   # http://localhost:8080
 ```
 Флоу: вход (alice/password1) → ввод решения → дерево → «Сохранить расчёт» → «История».
 Проверки: mvn test (25 зелёных), mvn checkstyle:check, mvn spotless:check.
+
+---
+
+# ДЗ#18 — Production-контур: CI/CD, качество, деплой
+
+## Что сделано
+
+1. **CI/CD** (п.5) — `.github/workflows/ci.yml`: Maven + JDK 17 + PostgreSQL-сервис + `mvn test`/`spotless:check`; branch protection (require PR + require status check `build`) — **мердж заблокирован при красном CI**.
+2. **Review-агент** (п.1) — агент `reviewer` (`.opencode/agents/reviewer.md`) отревьюил PR: 1 blocker (браузер Playwright в CI) + 3 minor → blocker починен, PR прошёл ревью.
+3. **Security-аудит** (п.2) — Dependabot (0 алертов) + агент `security-auditor` (OWASP Top 10): 0 blocker, 6 minor → 3 починены (ownership check, HS256, security-заголовки), 3 приняты как риск. Артефакты: `docs/security-audit-report.md` + `docs/security-audit-result.md`.
+4. **Тесты error paths** (п.3) — 43 теста: JWT (invalid/expired/missing→401), 404, граница `final_summary`; вскрыты и починены 3 реальных бага (403→401, ложная проверка, сообщение при пустом вводе).
+5. **e2e** (п.4) — Playwright, 3 сценария (happy path регистрация→дерево→сохранить→история→переоткрыть, неверный пароль, пустой ввод).
+6. **Деплой** (п.6) — Amvera + managed PostgreSQL 16.8 (Superuser для RLS) + env-секреты (`JWT_SECRET`, `NEURALDEEP_API_KEY`, `DB_*`); Flyway-миграции; `/api/health`.
+
+## Ключевые решения
+
+- **PR-флоу** вместо direct merge: `hw` → PR → CI → merge (гейт).
+- **RLS на проде**: приложение ходит суперпользователем `postgres` (для `CREATE ROLE app` + `SET LOCAL ROLE app`), запросы к данным — под ролью `app` (RLS enforced).
+
+## Скриншоты
+
+Скрины этого ДЗ — `docs/screenshots/hw18/`.
+
+![CI](screenshots/hw18/github-actions-success.png)
+![merge blocked](screenshots/hw18/blocked-merge.png)
+![review](screenshots/hw18/reviewer-report.png)
+![dependabot](screenshots/hw18/no-open-alerts-dependabot.png)
+![prod](screenshots/hw18/amwera-working-prod.png)
+![health](screenshots/hw18/amwera-health.png)
+
+## Прод
+
+- **https://timeline-janeforjane.msk1.amvera.tech/** → вход/регистрация → дерево → сохранить → история.
+- `https://timeline-janeforjane.msk1.amvera.tech/api/health` → `{"status":"UP"}`.

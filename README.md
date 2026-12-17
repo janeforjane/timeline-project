@@ -71,7 +71,7 @@ mvn spring-boot:run    # http://localhost:8080
 Конфиг — `amvera.yml`; статика раздаётся из JAR; секреты — во вкладке «Переменные» Amvera.
 
 
-## Текущее состояние: Модуль 5 — Backend (ДЗ#15)
+## Модуль 5 — Backend (ДЗ#15)
 
 Добавлен backend: PostgreSQL (Docker) + Flyway-миграции, JWT-авторизация (регистрация/вход),
 row-level security (RLS), CRUD `/api/decisions` (сохранить/история/открыть), реальный LLM (NeuralDeep),
@@ -82,3 +82,13 @@ row-level security (RLS), CRUD `/api/decisions` (сохранить/истори
 docker compose up -d
 mvn spring-boot:run -Dspring-boot.run.profiles=local
 ```
+
+## Текущее состояние: Модуль 6 — Production-контур (ДЗ#18)
+
+- CI/CD: GitHub Actions (`.github/workflows/ci.yml`) — тесты/spotless на каждый PR, мердж заблокирован при падении (branch protection).
+- Независимые агенты: `reviewer` (code-ревью) + `security-auditor` (OWASP Top 10).
+- Security: Dependabot (0 алертов) + OWASP Top 10 (0 blocker, 3 minor починены, 3 приняты как риск).
+- 43 теста (error paths + e2e 3 сценария).
+- Деплой: Amvera + managed PostgreSQL 16.8.
+
+Прод: **https://timeline-janeforjane.msk1.amvera.tech/** · Health: `/api/health` → `{"status":"UP"}`.
