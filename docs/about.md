@@ -370,7 +370,9 @@ mvn spring-boot:run -Dspring-boot.run.profiles=local   # http://localhost:8080
 3. **Security-аудит** (п.2) — Dependabot (0 алертов) + агент `security-auditor` (OWASP Top 10): 0 blocker, 6 minor → 3 починены (ownership check, HS256, security-заголовки), 3 приняты как риск. Артефакты: `docs/security-audit-report.md` + `docs/security-audit-result.md`.
 4. **Тесты error paths** (п.3) — 43 теста: JWT (invalid/expired/missing→401), 404, граница `final_summary`; вскрыты и починены 3 реальных бага (403→401, ложная проверка, сообщение при пустом вводе).
 5. **e2e** (п.4) — Playwright, 3 сценария (happy path регистрация→дерево→сохранить→история→переоткрыть, неверный пароль, пустой ввод).
-6. **Деплой** (п.6) — Amvera + managed PostgreSQL 16.8 (Superuser для RLS) + env-секреты (`JWT_SECRET`, `NEURALDEEP_API_KEY`, `DB_*`); Flyway-миграции; `/api/health`.
+6. **Деплой + мониторинг** (п.6) — Amvera + managed PostgreSQL 16.8 (Superuser для RLS) + env-секреты (`JWT_SECRET`, `NEURALDEEP_API_KEY`, `DB_*`); Flyway-миграции; `/api/health`; мониторинг UptimeRobot (пинг каждые 5 мин → email при сбое).
+
+
 
 ## Ключевые решения
 
@@ -387,6 +389,7 @@ mvn spring-boot:run -Dspring-boot.run.profiles=local   # http://localhost:8080
 ![dependabot](screenshots/hw18/no-open-alerts-dependabot.png)
 ![prod](screenshots/hw18/amwera-working-prod.png)
 ![health](screenshots/hw18/amwera-health.png)
+![monitoring](screenshots/hw18/health-monitoring.png)
 
 ## Прод
 

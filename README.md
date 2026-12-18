@@ -92,3 +92,10 @@ mvn spring-boot:run -Dspring-boot.run.profiles=local
 - Деплой: Amvera + managed PostgreSQL 16.8.
 
 Прод: **https://timeline-janeforjane.msk1.amvera.tech/** · Health: `/api/health` → `{"status":"UP"}`.
+
+- Мониторинг: `/api/health` пингуется UptimeRobot каждые 5 мин → уведомление на email при сбое.
+
+Артефакты (прямые ссылки):
+- [Скриншот зелёного CI](docs/screenshots/hw18/github-actions-success.png)
+- [Отчёт security-аудита](docs/security-audit-result.md)
+- [Мониторинг UptimeRobot](docs/screenshots/hw18/health-monitoring.png)
