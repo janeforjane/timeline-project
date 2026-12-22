@@ -102,7 +102,7 @@ mvn spring-boot:run -Dspring-boot.run.profiles=local
 - По расписанию выполняется: `mvn test` (unit + error paths + RLS-негатив) + spotless + установка Playwright chromium.
 - Аудит CVE-зависимостей — отдельно через Dependabot (GitHub → Security).
 - Где смотреть результаты: GitHub → вкладка **Actions** → workflow «CI».
-- Успешный запуск: https://github.com/janeforjane/timeline-project/actions
+- Успешный запуск: https://github.com/janeforjane/timeline-project/actions/runs/51045652204 ([скрин](docs/screenshots/final/ci-succeed.png))
 
 ### Агентный процесс (несколько агентов → одна задача)
 
