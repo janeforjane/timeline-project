@@ -3,6 +3,9 @@ name: CI
 on:
   push:
   pull_request:
+  schedule:
+    - cron: '0 2 * * *'      # ежедневно 02:00 UTC — ночной прогон
+  workflow_dispatch:           # ручной запуск (для «один успешный запуск»)
 
 jobs:
   build:
