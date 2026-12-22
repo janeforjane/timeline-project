@@ -6,8 +6,9 @@
 при принятии решений (эстетика TVA из «Локи»): пользователь вводит решение, LLM генерирует
 ветки-последствия (до 3 уровней), в конце — «карта временной линии».
 
-Стек: Java 17 · Spring Boot 3.3.5 · Maven · PostgreSQL (позже) · Thymeleaf/HTMX ·
-JUnit 5 · Checkstyle · Spotless. Агент разработки: OpenCode 1.19.0 (DeepSeek).
+Стек: Java 17 · Spring Boot 3.3.5 · Maven · PostgreSQL 16 · plain HTML/CSS/JS (без React) ·
+JUnit 5 · Checkstyle · Spotless · JWT+RLS · NeuralDeep (LLM) · GitHub Actions · Amvera.
+Агент разработки: OpenCode 1.19.0 (DeepSeek).
 
 Полное описание проекта — `docs/project-description.md`.
 Настройка AI-среды и скриншоты — `docs/about.md`.
@@ -82,3 +83,34 @@ row-level security (RLS), CRUD `/api/decisions` (сохранить/истори
 docker compose up -d
 mvn spring-boot:run -Dspring-boot.run.profiles=local
 ```
+
+## Модуль 6 — Production-контур (ДЗ#18)
+
+- CI/CD: GitHub Actions (`.github/workflows/ci.yml`) — тесты/spotless на каждый PR, branch protection (мердж заблокирован при красном CI).
+- Независимые агенты: `reviewer` (code-ревью) + `security-auditor` (OWASP Top 10).
+- Security: Dependabot (0 алертов) + OWASP Top 10 (0 blocker, 3 minor починены, 3 приняты как риск).
+- 43 теста (unit + error paths + RLS-негатив) + e2e Playwright (3 сценария).
+- Деплой: Amvera + managed PostgreSQL 16.8. Мониторинг: UptimeRobot (пинг `/api/health` каждые 5 мин → email).
+
+Прод: **https://timeline-janeforjane.msk1.amvera.tech/** · Health: `/api/health` → `{"status":"UP"}`.
+
+## Модуль 7 — Фоновая петля и агентный процесс (ДЗ#21)
+
+### Фоновая петля (ночной workflow)
+
+- `.github/workflows/ci.yml` запускается по `schedule` (ежедневно 02:00 UTC) и вручную (`workflow_dispatch`).
+- По расписанию выполняется: `mvn test` (unit + error paths + RLS-негатив) + spotless + установка Playwright chromium.
+- Аудит CVE-зависимостей — отдельно через Dependabot (GitHub → Security).
+- Где смотреть результаты: GitHub → вкладка **Actions** → workflow «CI».
+- Успешный запуск: https://github.com/janeforjane/timeline-project/actions
+
+### Агентный процесс (несколько агентов → одна задача)
+
+Доработка из модуля качества (ДЗ#18): независимые агенты дали замечания, агент-исполнитель
+их исправил, повторная проверка пройдена:
+
+- `reviewer` — 1 blocker (не установлен браузер Playwright в CI) + 3 minor → blocker + 1 minor починены;
+- `security-auditor` (OWASP Top 10) — 6 minor → 3 починены (проверка владельца, pin HS256, security-заголовки), 3 приняты как риск;
+- агент-исполнитель внёс исправления → `mvn test` (43) / checkstyle / spotless зелёные → повторно прошёл.
+
+Артефакты: `docs/security-audit-report.md`, `docs/security-audit-result.md`, `.opencode/agents/reviewer.md`, `.opencode/agents/security-auditor.md`.
