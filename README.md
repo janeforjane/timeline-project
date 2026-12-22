@@ -1,6 +1,6 @@
 # timeline — AI-дерево последствий решений
 
-![главный экран](docs/screenshots/hw09/ui-screen-4.png)
+![главный экран](docs/screenshots/final/banner.png)
 
 Веб-приложение для визуализации **дерева последствий** при принятии решений (эстетика TVA из «Локи»):
 пользователь вводит решение, LLM генерирует ветки-последствия (3 уровня × 2 ветки: 1 → 2 → 4 → 8),
@@ -40,7 +40,7 @@ mvn spring-boot:run -Dspring-boot.run.profiles=local     # http://localhost:8080
 ![ready](docs/screenshots/hw09/ui-screen-1.png)
 ![ввод](docs/screenshots/hw09/ui-screen-2.png)
 ![загрузка](docs/screenshots/hw09/ui-screen-3.png)
-![ветвление](docs/screenshots/hw09/ui-screen-4.png)
+![ветвление](docs/screenshots/final/timeline-screen.png)
 
 ## Документация
 

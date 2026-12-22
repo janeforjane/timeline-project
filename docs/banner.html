@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>timeline banner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #231F17;
+    background-image:
+      linear-gradient(rgba(238,152,53,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(238,152,53,0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 48px;
+  }
+  .banner {
+    position: relative;
+    width: 920px;
+    border: 2px solid #EE9835;
+    padding: 44px 20px 30px;
+    text-align: center;
+  }
+  .banner::before, .banner::after { content:""; position:absolute; width:14px; height:14px; border-color:#E27D1F; border-style:solid; }
+  .banner::before { top:-2px; left:-2px; border-width:3px 0 0 3px; }
+  .banner::after  { top:-2px; right:-2px; border-width:3px 3px 0 0; }
+  .corner-b, .corner-r { content:""; position:absolute; width:14px; height:14px; border-color:#E27D1F; border-style:solid; }
+  .corner-b { bottom:-2px; left:-2px; border-width:0 0 3px 3px; }
+  .corner-r { bottom:-2px; right:-2px; border-width:0 3px 3px 0; }
+  h1 {
+    color: #E27D1F;
+    font-size: 84px;
+    font-weight: 700;
+    letter-spacing: 22px;
+    text-transform: uppercase;
+    text-indent: 22px; /* компенсировать letter-spacing у последней буквы */
+    text-shadow: 0 0 28px rgba(226,125,31,0.4);
+  }
+  .tagline {
+    color: #58A1B1;
+    font-size: 13px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  pre {
+    color: #E27D1F;
+    font-size: 6px;
+    line-height: 6px;
+    margin-top: 20px;
+    display: inline-block;
+    text-align: left;
+    text-shadow: 0 0 6px rgba(226,125,31,0.25);
+  }
+</style>
+</head>
+<body>
+<div class="banner">
+  <i class="corner-b"></i><i class="corner-r"></i>
+  <h1>timeline</h1>
+  <div class="tagline">ВРЕМЕННОЕ УПРАВЛЕНИЕ · ВЕТВЛЕНИЕ ОБНАРУЖЕНО</div>
+  <pre>
+                                                                                                         
+                                                                                                         
+                                                                                                         
+                                                                                                         
+                                             @@@@@@@@@@@@@@@@@@@@                                        
+                                       @@  @@@                    @@@@                                   
+                                    @@  @@@           @@              @@@                                
+                                 @@  @@       @       @@       @         @@@                             
+                               @   @@          @      @@@      @            @@                           
+                             @   @@             @      @@      @              @@                         
+                           @    @                      @@                       @@                       
+                          @   @@                       @@                  @     @@                      
+                         @   @     @@                                     @       @@                     
+                        @   @        @@                                             @                    
+                       @   @                                       @  @  @           @                   
+                      @   @@                @ @ @@ @             @ @@@@ @@            @                  
+                     @    @                 @@@@@@@              @@@@   @@            @@                 
+                    @@   @                @@@@@   @@            @@@@@    @@            @                 
+                    @   @@               @ @@@@ @  @            @@@@@@@   @@    @@      @                
+                    @   @    @          @  @@@ @@   @           @@@@@@@@   @            @                
+                   @    @               @ @@@@@@@   @            @@@@@@@    @           @@               
+                   @    @                  @@@@@@   @@         @ @@@@@@@    @            @               
+                   @    @              @   @@@@@@   @@            @@@@@@    @ @@@@@@@@@  @               
+                   @   @@               @  @@@@@@   @@   @@@    @ @@@@@    @  @@@@@@@@   @               
+                   @   @@    @@@@@@@@@@  @  @@@@    @    @@@    @@  @@@@@@               @               
+                   @    @    @@             @@@@@@@@                                     @@@             
+                   @    @                                                                @  @@           
+                   @@   @                                                         @@@@   @    @@         
+                    @    @                                                              @@       @       
+                  @      @      @@@                                                     @ @@       @     
+               @@         @                          @@@@@@     @@                     @@    @@     @    
+            @@            @                         @@@@@@@@@@@@@                      @    @@@     @    
+           @        @@@    @                           @@@@@@@@                       @ @@@  @  @  @     
+           @      @ @@@@    @                                                        @ @ @@  @ @@@       
+             @   @  @  @@ @@ @                                                @     @    @@@@@           
+                @@@@  @ @   @ @@         @                                     @   @    @                
+                     @@@     @  @      @                   @@                    @@   @@ @               
+                    @  @         @@                        @@                  @@        @               
+                   @   @      @    @@               @      @@      @         @@@     @@@@                
+                    @    @@   @ @     @            @       @@       @      @@     @@@                    
+                    @        @    @@     @         @       @@           @@@                              
+                       @@@@@         @@     @@             @         @@@                                 
+                                        @@@     @@@           @@@@@@                                     
+                                              @@@@@@@@@@@@@@   @@                                        
+                                                  @@@         @@@                                        
+                                                  @@@         @@@                                        
+                                                   @@         @@@                                        
+                                                   @@@        @@@                                        
+                                                   @@@        @@                                         
+                                                   @@@       @@@                                         
+                                                   @@@       @@@                                         
+                                                   @@@      @@@                                          
+                                                   @@@      @@@                                          
+                                                 @     @ @  @@ @                                         
+                                                 @     @ @                                               
+                                                @       @@       @                                       
+                                                   @@@@@@@  @@@@@@@                                      
+                                                         @         @                                     
+                                                                                                         
+                                                                                                         
+                                                                                                         
+
+  </pre>
+</div>
+</body>
+</html>
