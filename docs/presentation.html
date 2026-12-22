@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-дерево последствий решений — презентация</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas: #231F17;
+    --gold: #E27D1F;
+    --frame: #EE9835;
+    --branch: #58A1B1;
+    --ink: #F0EDEB;
+    --dim: #8a8378;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background-color: var(--canvas);
+    background-image:
+      linear-gradient(rgba(238,152,53,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(238,152,53,0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--ink);
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .frame {
+    position: relative;
+    width: min(960px, 100%);
+    min-height: 540px;
+    border: 2px solid var(--frame);
+    display: flex;
+    flex-direction: column;
+  }
+  .frame::before, .frame::after,
+  .corner::before, .corner::after {
+    content: "";
+    position: absolute;
+    width: 14px; height: 14px;
+    border-color: var(--gold);
+    border-style: solid;
+  }
+  .frame::before { top: -2px; left: -2px; border-width: 3px 0 0 3px; }
+  .frame::after  { top: -2px; right: -2px; border-width: 3px 3px 0 0; }
+  .corner::before { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; }
+  .corner::after  { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; }
+
+  .hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(238,152,53,0.4);
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .hud .counter { color: var(--ink); }
+
+  main {
+    flex: 1;
+    position: relative;
+    padding: 28px 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 880px;
+    animation: fade 0.35s ease;
+  }
+  .slide.active { display: block; }
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  h1 { font-size: 40px; line-height: 1.15; color: var(--gold); letter-spacing: 1px; }
+  h2 { font-size: 24px; color: var(--gold); margin-bottom: 18px; letter-spacing: 1px; }
+  .sub { color: var(--dim); font-size: 15px; margin-top: 14px; }
+  .accent { color: var(--branch); }
+  .tagline { color: var(--gold); font-size: 15px; margin-top: 8px; letter-spacing: 2px; text-transform: uppercase; }
+
+  ul { list-style: none; }
+  ul li { padding: 6px 0 6px 22px; position: relative; font-size: 16px; }
+  ul li::before { content: "▸"; position: absolute; left: 0; color: var(--gold); }
+  ul li b { color: var(--gold); }
+  ul li .dim { color: var(--dim); font-size: 13px; }
+
+  .cols { display: flex; gap: 20px; flex-wrap: wrap; }
+  .cols > div { flex: 1 1 260px; }
+
+  .screens { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .screens figure { border: 1px solid rgba(238,152,53,0.4); padding: 6px; }
+  .screens img { width: 100%; display: block; }
+  .screens figcaption { font-size: 11px; color: var(--dim); margin-top: 5px; text-align: center; letter-spacing: 1px; }
+
+  .stripe { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .chip {
+    border: 1px solid var(--branch); color: var(--ink);
+    padding: 4px 10px; font-size: 12px; letter-spacing: 1px;
+  }
+
+  .case { border-left: 3px solid var(--gold); padding: 6px 0 6px 14px; margin-bottom: 14px; }
+  .case .p { color: var(--gold); font-size: 14px; }
+  .case .r { color: var(--ink); font-size: 14px; margin-top: 3px; }
+  .case .arrow { color: var(--branch); }
+
+  .tree-example { margin-top: 24px; display: flex; flex-direction: column; align-items: center; }
+  .tree-example .node {
+    border: 1px solid var(--branch); color: var(--ink);
+    padding: 7px 14px; font-size: 12.5px; letter-spacing: 0.5px; text-align: center;
+    background: rgba(35,31,23,0.75);
+  }
+  .tree-example .node.root { border-color: var(--gold); color: var(--gold); }
+  .tree-example .row { display: flex; gap: 48px; justify-content: center; }
+  .tree-example .row .node { min-width: 150px; }
+
+  .metric { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed rgba(238,152,53,0.3); font-size: 15px; }
+  .metric .v { color: var(--gold); }
+
+  footer.nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 16px; border-top: 1px solid rgba(238,152,53,0.4);
+  }
+  .nav button {
+    background: transparent; border: 1px solid var(--gold); color: var(--gold);
+    font-family: inherit; font-size: 13px; padding: 8px 16px; cursor: pointer; letter-spacing: 1px;
+  }
+  .nav button:hover { background: rgba(226,125,31,0.15); }
+  .nav .hint { color: var(--dim); font-size: 11px; }
+
+  @media (prefers-reduced-motion: reduce) { .slide { animation: none; } }
+</style>
+</head>
+<body>
+<div class="frame">
+  <span class="corner"></span>
+  <header class="hud">
+    <span>ВРЕМЕННОЕ УПРАВЛЕНИЕ · ВЕТВЛЕНИЕ ОБНАРУЖЕНО</span>
+    <span class="counter" id="counter">1 / 12</span>
+  </header>
+
+  <main>
+    <!-- 1. Титул -->
+    <section class="slide active">
+      <h1>AI-дерево последствий решений</h1>
+      <div class="tagline">карта временной линии · эстетика TVA</div>
+      <p class="sub">Веб-приложение, которое по одному решению строит дерево последствий (3 уровня) с помощью LLM.</p>
+      <p class="sub">Курс «AI-агенты» · проект, собранный кодинг-агентами</p>
+    </section>
+
+    <!-- 2. Суть -->
+    <section class="slide">
+      <h2>Что это</h2>
+      <ul>
+        <li><b>Ввод</b> — пользователь вводит одно решение («переехать в другой город»).</li>
+        <li><b>Генерация</b> — LLM строит <b>2 ветки-последствия</b> на каждый узел, до 3 уровней (1 → 2 → 4 → 8 финалов).</li>
+        <li><b>Священная линия</b> — пользователь выбирает «основную линию», остальные «рассыпаются».</li>
+        <li><b>Карта</b> — результат сохраняется и открывается из истории.</li>
+      </ul>
+      <p class="sub">Визуализация и LLM-генерация равнозначны — это ядро продукта.</p>
+      <div class="tree-example">
+        <div class="node root">завести енота?</div>
+        <svg width="400" height="44" viewBox="0 0 400 44" aria-hidden="true">
+          <path d="M200 0 V20" stroke="#E27D1F" stroke-width="1.5" fill="none"/>
+          <path d="M85 20 H315" stroke="#58A1B1" stroke-width="1.5" fill="none"/>
+          <path d="M85 20 V42" stroke="#58A1B1" stroke-width="1.5" fill="none"/>
+          <path d="M315 20 V42" stroke="#58A1B1" stroke-width="1.5" fill="none"/>
+        </svg>
+        <div class="row">
+          <div class="node">енот разгромит квартиру</div>
+          <div class="node">появится умный питомец</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Стек -->
+    <section class="slide">
+      <h2>Стек</h2>
+      <ul>
+        <li><b>Backend</b> — Java 17 · Spring Boot 3 · Spring Data JDBC · Flyway.</li>
+        <li><b>БД</b> — PostgreSQL 16 (managed на Amvera), 4 таблицы, row-level security.</li>
+        <li><b>Auth</b> — JWT (stateless) + RLS (роль <span class="accent">app</span>, fail-closed).</li>
+        <li><b>LLM</b> — NeuralDeep (российский OpenAI-совместимый), structured output.</li>
+        <li><b>Frontend</b> — plain HTML/CSS/JS (без React), TVA-эстетика.</li>
+        <li><b>Деплой/CI</b> — Amvera (PaaS для JVM) + GitHub Actions + Playwright e2e.</li>
+      </ul>
+      <div class="stripe">
+        <span class="chip">Java 17</span><span class="chip">Spring Boot</span>
+        <span class="chip">PostgreSQL</span><span class="chip">JWT+RLS</span>
+        <span class="chip">NeuralDeep</span><span class="chip">Amvera</span>
+        <span class="chip">GitHub Actions</span>
+      </div>
+    </section>
+
+    <!-- 4. Демо -->
+    <section class="slide">
+      <h2>Демо — 4 экрана</h2>
+      <div class="screens">
+        <figure><img src="screenshots/hw09/ui-screen-1.png" alt="Ready"><figcaption>READY?</figcaption></figure>
+        <figure><img src="screenshots/hw09/ui-screen-2.png" alt="Ввод"><figcaption>ВВОД РЕШЕНИЯ</figcaption></figure>
+        <figure><img src="screenshots/hw09/ui-screen-3.png" alt="Загрузка"><figcaption>SEARCHING</figcaption></figure>
+        <figure><img src="screenshots/hw09/ui-screen-4.png" alt="Ветвление"><figcaption>ВЕТВЛЕНИЕ</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 5. AI-фича -->
+    <section class="slide">
+      <h2>AI-фича — генерация веток</h2>
+      <ul>
+        <li><b>LLM</b> — NeuralDeep, модель <span class="accent">qwen3.6-35b-a3b</span> (в РФ, free-тариф).</li>
+        <li><b>Structured output</b> — <span class="accent">json_object</span>: <span class="dim">{branches: [{consequence, next_dilemma}], final_summary}</span>.</li>
+        <li><b>Контроль стоимости</b> — таймаут, fallback на шаблонные ветки, кэш по хэшу (узел+уровень), лимит вызовов на сессию.</li>
+        <li><b>AI-UX</b> — экран загрузки «searching» + прогресс-бар закрывает задержку LLM.</li>
+      </ul>
+      <p class="sub">На уровне 3 — итог <span class="accent">final_summary</span> вместо новой развилки.</p>
+    </section>
+
+    <!-- 6. Backend -->
+    <section class="slide">
+      <h2>Backend — БД, auth, RLS</h2>
+      <ul>
+        <li><b>Схема (Flyway V1–V4)</b> — <span class="accent">users / decision / node / edge</span>.</li>
+        <li><b>Auth</b> — JWT (HS256, stateless), регистрация/вход, BCrypt.</li>
+        <li><b>RLS</b> — политики по <span class="accent">user_id</span> на decision/node/edge; <b>FORCE ROW LEVEL SECURITY</b> + непривилегированная роль <span class="accent">app</span> → fail-closed (чужой id → 404).</li>
+        <li><b>API</b> — CRUD <span class="accent">/api/decisions</span> (сохранить/история/открыть) + <span class="accent">/api/health</span>.</li>
+      </ul>
+      <p class="sub">Негативные тесты: пользователь B не видит решения A (RLS).</p>
+    </section>
+
+    <!-- 7. Агентный процесс -->
+    <section class="slide">
+      <h2>Агентный процесс</h2>
+      <ul>
+        <li><b>GSD</b> — Discuss → Plan → Execute → Verify → Ship (артефакты в <span class="accent">.planning/</span>).</li>
+        <li><b>TDD</b> — 43 теста (unit + error paths + RLS-негатив) + e2e Playwright.</li>
+        <li><b>Независимые агенты</b> — <span class="accent">reviewer</span> (code-ревью) + <span class="accent">security-auditor</span> (OWASP Top 10).</li>
+        <li><b>CI/CD</b> — GitHub Actions на каждый PR, branch protection: мердж заблокирован при красном CI.</li>
+      </ul>
+      <div class="screens" style="grid-template-columns:1fr 1fr 1fr;">
+        <figure><img src="screenshots/hw18/github-actions-success.png" alt="CI"><figcaption>CI ЗЕЛЁНЫЙ</figcaption></figure>
+        <figure><img src="screenshots/hw18/reviewer-report.png" alt="Review"><figcaption>РЕВЬЮ</figcaption></figure>
+        <figure><img src="screenshots/hw18/no-open-alerts-dependabot.png" alt="Security"><figcaption>SECURITY</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 8. Деплой + мониторинг -->
+    <section class="slide">
+      <h2>Деплой + мониторинг</h2>
+      <ul>
+        <li><b>Прод</b> — Amvera (PaaS для JVM) + managed PostgreSQL 16.8.</li>
+        <li><b>Health</b> — <span class="accent">/api/health</span> → <span class="dim">{"status":"UP"}</span>.</li>
+        <li><b>Мониторинг</b> — UptimeRobot пингует /api/health каждые 5 мин → email при сбое.</li>
+      </ul>
+      <div class="screens" style="grid-template-columns:1fr 1fr 1fr;">
+        <figure><img src="screenshots/hw18/amwera-working-prod.png" alt="Прод"><figcaption>ПРОД</figcaption></figure>
+        <figure><img src="screenshots/hw18/amwera-health.png" alt="Health"><figcaption>/API/HEALTH</figcaption></figure>
+        <figure><img src="screenshots/hw18/health-monitoring.png" alt="Мониторинг"><figcaption>МОНИТОРИНГ</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 9. Проблемы проекта → решено -->
+    <section class="slide">
+      <h2>Проблемы проекта → решено</h2>
+      <div class="case">
+        <div class="p">RLS не блокировал чужой доступ</div>
+        <div class="r"><span class="arrow">→</span> владелец таблицы (суперпользователь) обходит RLS</div>
+        <div class="r"><span class="arrow">→</span> роль <span class="accent">app</span> + <span class="accent">FORCE ROW LEVEL SECURITY</span> + SET LOCAL ROLE</div>
+      </div>
+      <div class="case">
+        <div class="p">403 вместо 401 на /api/**</div>
+        <div class="r"><span class="arrow">→</span> при истёкшем JWT фронт не ре-аутился (ждал именно 401)</div>
+        <div class="r"><span class="arrow">→</span> <span class="accent">HttpStatusEntryPoint(401)</span></div>
+      </div>
+      <div class="case">
+        <div class="p">502 на «Пробном» тарифе Amvera</div>
+        <div class="r"><span class="arrow">→</span> JVM/Spring Boot не хватало ОЗУ</div>
+        <div class="r"><span class="arrow">→</span> тариф «Начальный»</div>
+      </div>
+    </section>
+
+    <!-- 10. Работа с агентом: как обходились -->
+    <section class="slide">
+      <h2>Работа с агентом: как обходились</h2>
+      <div class="case">
+        <div class="p">GSD жрал ~250k токенов на фазу</div>
+        <div class="r"><span class="arrow">→</span> тяжёлые /gsd-* команды читают framework-доки + весь код</div>
+        <div class="r"><span class="arrow">→</span> ручные <span class="accent">CONTEXT/PLAN</span> по шаблону GSD — токенов в ~10 раз меньше</div>
+      </div>
+      <div class="case">
+        <div class="p">Агент выдумывал решения</div>
+        <div class="r"><span class="arrow">→</span> пред-решения в промпте: «бери из REQUIREMENTS, не переспрашивай, не выдумывай»</div>
+      </div>
+      <div class="case">
+        <div class="p">Новая сессия читала весь проект</div>
+        <div class="r"><span class="arrow">→</span> самодостаточные промпты: «не читай весь проект — вот все нужные факты»</div>
+      </div>
+    </section>
+
+    <!-- 11. Когда структура сыграла роль -->
+    <section class="slide">
+      <h2>Когда структура сыграла роль</h2>
+      <div class="case">
+        <div class="p">TDD · error-path тесты</div>
+        <div class="r"><span class="arrow">→</span> вскрыли 403→401 и отсутствие сообщения при пустом вводе</div>
+      </div>
+      <div class="case">
+        <div class="p">Негативный RLS-тест</div>
+        <div class="r"><span class="arrow">→</span> выявил, что RLS «включён, но не работает» для владельца</div>
+      </div>
+      <div class="case">
+        <div class="p">Независимый ревьюер</div>
+        <div class="r"><span class="arrow">→</span> поймал blocker (браузер Playwright в CI) до мержа</div>
+      </div>
+      <div class="case">
+        <div class="p">Security-аудит (OWASP A01)</div>
+        <div class="r"><span class="arrow">→</span> добавили второй слой проверки владельца (defense-in-depth)</div>
+      </div>
+    </section>
+
+    <!-- 12. Итог -->
+    <section class="slide">
+      <h2>Итог</h2>
+      <div class="metric"><span>Модулей ДЗ</span><span class="v">7</span></div>
+      <div class="metric"><span>Время</span><span class="v">~5 недель</span></div>
+      <div class="metric"><span>Тесты</span><span class="v">43 + e2e</span></div>
+      <div class="metric"><span>Агенты</span><span class="v">worker + reviewer + security-auditor</span></div>
+
+      <h2 style="font-size:17px; margin-top:24px;">Чему научилась</h2>
+      <ul>
+        <li>управлять кодинг-агентом (правила, память, GSD-цикл);</li>
+        <li>RLS / JWT / структурированные ответы LLM;</li>
+        <li>CI/CD, деплой на PaaS, мониторинг.</li>
+      </ul>
+      <p class="sub" style="margin-top:12px;">Что стало быстрее: от идеи до рабочего экрана — за один цикл «промпт → агент → ревью → мердж».</p>
+    </section>
+  </main>
+
+  <footer class="nav">
+    <button id="prev">← prev</button>
+    <span class="hint">← → или клик по кнопкам</span>
+    <button id="next">next →</button>
+  </footer>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let cur = 0;
+  const counter = document.getElementById('counter');
+  counter.textContent = '1 / ' + slides.length;
+
+  function show(i) {
+    slides[cur].classList.remove('active');
+    cur = (i + slides.length) % slides.length;
+    slides[cur].classList.add('active');
+    counter.textContent = (cur + 1) + ' / ' + slides.length;
+  }
+
+  document.getElementById('prev').addEventListener('click', () => show(cur - 1));
+  document.getElementById('next').addEventListener('click', () => show(cur + 1));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+</script>
+</body>
+</html>
